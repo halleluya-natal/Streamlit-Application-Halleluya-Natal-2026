@@ -1,4 +1,5 @@
 import streamlit as st
+from supabase import create_client
 
 st.set_page_config(
     page_title="Kobo Data Management",
@@ -8,14 +9,32 @@ st.set_page_config(
 
 st.title("Kobo Data Management")
 
-st.write(
-    "Welcome to your KoboToolbox and Supabase "
-    "data management platform."
-)
+@st.cache_resource
+def get_supabase():
+    return create_client(
+        st.secrets["SUPABASE_URL"],
+        st.secrets["SUPABASE_KEY"]
+    )
 
-st.success("Streamlit application is running!")
+st.subheader("Database connection")
 
-st.subheader("Synchronization")
+if st.button("Test Supabase connection"):
 
-if st.button("Synchronize Kobo data"):
-    st.info("Synchronization will be implemented in the next stage.")
+    try:
+        supabase = get_supabase()
+
+        response = (
+            supabase
+            .table("raw_submissions")
+            .select("id")
+            .limit(1)
+            .execute()
+        )
+
+        st.success("Supabase connection successful!")
+
+        st.write("Database response:")
+        st.write(response.data)
+
+    except Exception as e:
+        st.error(f"Connection error: {e}")
