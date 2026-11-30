@@ -1,7 +1,9 @@
-
 import streamlit as st
 from supabase import create_client
-from sync_kobo import test_kobo_connection
+from sync_kobo import (
+    test_kobo_connection,
+    synchronize_kobo
+)
 
 st.set_page_config(
     page_title="Kobo Data Management",
@@ -76,3 +78,52 @@ if st.button("Test Kobo connection"):
 
     except Exception as e:
         st.error(f"Kobo connection error: {e}")
+
+
+# MANUAL SYNCHRONIZATION
+
+st.divider()
+
+st.subheader("3. Synchronize Kobo data")
+
+st.write(
+    "Import Kobo submissions while preserving "
+    "manually created records and deletion status."
+)
+
+if st.button(
+    "Synchronize Kobo data",
+    type="primary"
+):
+
+    try:
+
+        with st.spinner("Synchronizing Kobo data..."):
+
+            supabase = get_supabase()
+
+            result = synchronize_kobo(
+                supabase=supabase,
+                server=st.secrets["KOBO_SERVER"],
+                token=st.secrets["KOBO_TOKEN"],
+                asset_uid=st.secrets["KOBO_ASSET_UID"]
+            )
+
+        st.success("Synchronization completed!")
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Kobo submissions",
+            result["kobo_submissions"]
+        )
+
+        col2.metric(
+            "Processed records",
+            result["processed_records"]
+        )
+
+    except Exception as e:
+
+        st.error(f"Synchronization error: {e}")
+
