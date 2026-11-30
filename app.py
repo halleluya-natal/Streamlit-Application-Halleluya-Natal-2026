@@ -1,129 +1,569 @@
+
+import json
+import pandas as pd
 import streamlit as st
+
 from supabase import create_client
+
 from sync_kobo import (
     test_kobo_connection,
     synchronize_kobo
 )
 
+from crud import (
+    create_record,
+    get_records,
+    get_record,
+    update_record,
+    delete_record,
+    restore_record,
+    count_records
+)
+
+
+# APPLICATION CONFIGURATION
+
 st.set_page_config(
-    page_title="Kobo Data Management",
+    page_title="Halleluya Data Management",
     page_icon="📊",
     layout="wide"
 )
 
-st.title("Kobo Data Management")
-
 
 @st.cache_resource
 def get_supabase():
+
     return create_client(
         st.secrets["SUPABASE_URL"],
         st.secrets["SUPABASE_KEY"]
     )
 
 
-# SUPABASE CONNECTION
-
-st.subheader("1. Supabase connection")
-
-if st.button("Test Supabase connection"):
-
-    try:
-        supabase = get_supabase()
-
-        response = (
-            supabase
-            .table("raw_submissions")
-            .select("id")
-            .limit(1)
-            .execute()
-        )
-
-        st.success("Supabase connection successful!")
-        st.write(response.data)
-
-    except Exception as e:
-        st.error(f"Connection error: {e}")
+supabase = get_supabase()
 
 
-# KOBO CONNECTION
+# SIDEBAR
 
-st.subheader("2. KoboToolbox connection")
+st.sidebar.title("Data Management")
 
-if st.button("Test Kobo connection"):
-
-    try:
-        data = test_kobo_connection(
-            server=st.secrets["KOBO_SERVER"],
-            token=st.secrets["KOBO_TOKEN"],
-            asset_uid=st.secrets["KOBO_ASSET_UID"]
-        )
-
-        st.success("Kobo connection successful!")
-
-        st.metric(
-            "Total Kobo submissions",
-            data.get("count", 0)
-        )
-
-        records = data.get("results", [])
-
-        if records:
-            st.subheader("Available fields")
-
-            st.write(list(records[0].keys()))
-
-        else:
-            st.info("No submissions found.")
-
-    except Exception as e:
-        st.error(f"Kobo connection error: {e}")
-
-
-# MANUAL SYNCHRONIZATION
-
-st.divider()
-
-st.subheader("3. Synchronize Kobo data")
-
-st.write(
-    "Import Kobo submissions while preserving "
-    "manually created records and deletion status."
+page = st.sidebar.radio(
+    "Navigation",
+    [
+        "Overview",
+        "Synchronization",
+        "Records",
+        "Create record",
+        "Deleted records"
+    ]
 )
 
-if st.button(
-    "Synchronize Kobo data",
-    type="primary"
-):
 
-    try:
+# DISPLAY SUCCESS MESSAGES AFTER RERUN
 
-        with st.spinner("Synchronizing Kobo data..."):
+if "success_message" in st.session_state:
 
-            supabase = get_supabase()
+    st.success(
+        st.session_state.pop("success_message")
+    )
 
-            result = synchronize_kobo(
-                supabase=supabase,
+
+def notify_success(message):
+
+    st.session_state["success_message"] = message
+
+    st.rerun()
+
+
+# RECORD TABLE HELPER
+
+def display_records(records):
+
+    rows = []
+
+    for record in records:
+
+        row = {
+            "ID": record["id"],
+            "Kobo ID": record.get("kobo_id"),
+            "Source": record["source"],
+            "Submitted at": record.get(
+                "submitted_at"
+            )
+        }
+
+        data = record.get(
+            "treated_data",
+            record.get("raw_data", {})
+        )
+
+        for key, value in data.items():
+
+            # Exclude Kobo metadata from table.
+            if key.startswith("_"):
+                continue
+
+            if isinstance(value, (dict, list)):
+                value = json.dumps(
+                    value,
+                    ensure_ascii=False
+                )
+
+            row[f"Data: {key}"] = value
+
+        rows.append(row)
+
+    st.dataframe(
+        pd.DataFrame(rows),
+        hide_index=True,
+        use_container_width=True
+    )
+
+
+# PAGE 1 — OVERVIEW
+
+if page == "Overview":
+
+    st.title("Database overview")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Active records",
+        count_records(supabase)
+    )
+
+    col2.metric(
+        "Kobo records",
+        count_records(
+            supabase,
+            source="kobo"
+        )
+    )
+
+    col3.metric(
+        "Manual records",
+        count_records(
+            supabase,
+            source="manual"
+        )
+    )
+
+    col4.metric(
+        "Deleted records",
+        count_records(
+            supabase,
+            deleted=True
+        )
+    )
+
+    st.subheader("Database architecture")
+
+    st.info(
+        "Original records are preserved. "
+        "Manual corrections are stored separately. "
+        "Deleted records are excluded from "
+        "treated data."
+    )
+
+
+# PAGE 2 — SYNCHRONIZATION
+
+elif page == "Synchronization":
+
+    st.title("Kobo synchronization")
+
+    if st.button("Test Supabase connection"):
+
+        try:
+
+            supabase.table(
+                "raw_submissions"
+            ).select("id").limit(1).execute()
+
+            st.success(
+                "Supabase connection successful!"
+            )
+
+        except Exception:
+
+            st.error("Supabase connection failed.")
+
+
+    if st.button("Test Kobo connection"):
+
+        try:
+
+            data = test_kobo_connection(
                 server=st.secrets["KOBO_SERVER"],
                 token=st.secrets["KOBO_TOKEN"],
                 asset_uid=st.secrets["KOBO_ASSET_UID"]
             )
 
-        st.success("Synchronization completed!")
+            st.success(
+                "Kobo connection successful!"
+            )
 
-        col1, col2 = st.columns(2)
+            st.metric(
+                "Kobo submissions",
+                data.get("count", 0)
+            )
 
-        col1.metric(
-            "Kobo submissions",
-            result["kobo_submissions"]
+        except Exception:
+
+            st.error("Kobo connection failed.")
+
+
+    st.divider()
+
+    if st.button(
+        "Synchronize Kobo data",
+        type="primary"
+    ):
+
+        try:
+
+            with st.spinner("Synchronizing..."):
+
+                result = synchronize_kobo(
+                    supabase=supabase,
+                    server=st.secrets["KOBO_SERVER"],
+                    token=st.secrets["KOBO_TOKEN"],
+                    asset_uid=st.secrets[
+                        "KOBO_ASSET_UID"
+                    ]
+                )
+
+            st.success(
+                "Synchronization completed!"
+            )
+
+            st.metric(
+                "Processed records",
+                result["processed_records"]
+            )
+
+        except Exception:
+
+            st.error(
+                "Synchronization failed. "
+                "Check the application logs."
+            )
+
+
+# PAGE 3 — READ, UPDATE AND DELETE
+
+elif page == "Records":
+
+    st.title("Active records")
+
+    source_filter = st.selectbox(
+        "Record source",
+        ["All", "kobo", "manual"]
+    )
+
+    source = (
+        None
+        if source_filter == "All"
+        else source_filter
+    )
+
+    page_number = st.number_input(
+        "Page",
+        min_value=1,
+        value=1,
+        step=1
+    )
+
+    response = get_records(
+        supabase,
+        source=source,
+        page=int(page_number) - 1,
+        page_size=50
+    )
+
+    records = response.data
+
+    st.caption(
+        f"Total matching records: {response.count}"
+    )
+
+    if records:
+
+        display_records(records)
+
+    else:
+
+        st.info("No records on this page.")
+
+
+    st.divider()
+
+    st.subheader("Find and manage a record")
+
+    record_id = st.number_input(
+        "Internal record ID",
+        min_value=1,
+        step=1
+    )
+
+    record = get_record(
+        supabase,
+        int(record_id)
+    )
+
+    if record is None:
+
+        st.info("Active record not found.")
+
+    else:
+
+        st.write(
+            f"Source: {record['source']}"
         )
 
-        col2.metric(
-            "Processed records",
-            result["processed_records"]
+        with st.expander("Original record"):
+
+            st.json(record["raw_data"])
+
+        with st.expander("Current treated record"):
+
+            st.json(record["treated_data"])
+
+
+        # EDIT CORRECTIONS
+
+        st.subheader("Edit corrections")
+
+        with st.form(
+            f"edit_record_{record_id}"
+        ):
+
+            corrections_text = st.text_area(
+                "Corrections (JSON)",
+                value=json.dumps(
+                    record.get("corrections", {}),
+                    indent=4,
+                    ensure_ascii=False
+                ),
+                height=250
+            )
+
+            submitted = st.form_submit_button(
+                "Save corrections"
+            )
+
+            if submitted:
+
+                try:
+
+                    corrections = json.loads(
+                        corrections_text
+                    )
+
+                    if not isinstance(
+                        corrections, dict
+                    ):
+                        raise ValueError(
+                            "Use a JSON object."
+                        )
+
+                    if any(
+                        key.startswith("_")
+                        for key in corrections
+                    ):
+                        raise ValueError(
+                            "Kobo metadata cannot "
+                            "be corrected here."
+                        )
+
+                    update_record(
+                        supabase,
+                        int(record_id),
+                        corrections
+                    )
+
+                    notify_success(
+                        "Corrections saved!"
+                    )
+
+                except (ValueError, TypeError) as e:
+
+                    st.error(str(e))
+
+                except Exception:
+
+                    st.error(
+                        "Could not save corrections."
+                    )
+
+
+        # SOFT DELETE
+
+        st.divider()
+
+        st.subheader("Delete record")
+
+        st.warning(
+            "The record will be hidden from "
+            "active and treated data. "
+            "It can be restored later."
         )
 
-    except Exception as e:
+        confirm = st.checkbox(
+            f"Confirm deletion of record {record_id}",
+            key=f"delete_confirm_{record_id}"
+        )
 
-        st.error(f"Synchronization error: {e}")
+        if st.button(
+            "Delete record",
+            disabled=not confirm
+        ):
 
+            result = delete_record(
+                supabase,
+                int(record_id)
+            )
+
+            if result.data:
+
+                notify_success(
+                    "Record deleted successfully."
+                )
+
+            else:
+
+                st.warning(
+                    "Record was not changed."
+                )
+
+
+# PAGE 4 — CREATE
+
+elif page == "Create record":
+
+    st.title("Create a manual record")
+
+    st.info(
+        "This record will exist independently "
+        "of KoboToolbox."
+    )
+
+    with st.form("create_record_form"):
+
+        raw_text = st.text_area(
+            "Record data (JSON)",
+            value='{\n    \n}',
+            height=300
+        )
+
+        submitted = st.form_submit_button(
+            "Create record",
+            type="primary"
+        )
+
+        if submitted:
+
+            try:
+
+                data = json.loads(raw_text)
+
+                if not isinstance(data, dict):
+                    raise ValueError(
+                        "Use a JSON object."
+                    )
+
+                if not data:
+                    raise ValueError(
+                        "Record cannot be empty."
+                    )
+
+                if any(
+                    key.startswith("_")
+                    for key in data
+                ):
+                    raise ValueError(
+                        "Do not include Kobo metadata."
+                    )
+
+                result = create_record(
+                    supabase,
+                    data
+                )
+
+                new_id = result.data[0]["id"]
+
+                notify_success(
+                    f"Record {new_id} created!"
+                )
+
+            except (ValueError, TypeError) as e:
+
+                st.error(str(e))
+
+            except Exception:
+
+                st.error(
+                    "Could not create the record."
+                )
+
+
+# PAGE 5 — DELETED RECORDS
+
+elif page == "Deleted records":
+
+    st.title("Deleted records")
+
+    page_number = st.number_input(
+        "Page",
+        min_value=1,
+        value=1,
+        step=1
+    )
+
+    response = get_records(
+        supabase,
+        deleted=True,
+        page=int(page_number) - 1,
+        page_size=50
+    )
+
+    records = response.data
+
+    st.caption(
+        f"Total deleted records: {response.count}"
+    )
+
+    if records:
+
+        display_records(records)
+
+        selected_id = st.selectbox(
+            "Record to restore",
+            [record["id"] for record in records]
+        )
+
+        if st.button(
+            "Restore record",
+            type="primary"
+        ):
+
+            result = restore_record(
+                supabase,
+                selected_id
+            )
+
+            if result.data:
+
+                notify_success(
+                    "Record restored successfully!"
+                )
+
+            else:
+
+                st.warning(
+                    "Record was not changed."
+                )
+
+    else:
+
+        st.info("No deleted records on this page.")
