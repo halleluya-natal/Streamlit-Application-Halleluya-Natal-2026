@@ -98,39 +98,52 @@ def notify_success(message):
 
 # RECORD TABLE HELPER
 
+
 def display_records(records):
 
     rows = []
 
     for record in records:
 
-        row = {
-            "ID": record["id"],
-            "Kobo ID": record.get("kobo_id"),
-            "Source": record["source"],
-            "Submitted at": record.get(
-                "submitted_at"
-            )
-        }
-
         data = record.get(
             "treated_data",
             record.get("raw_data", {})
         )
 
-        for key, value in data.items():
+        row = {
+            "ID": record["id"],
+            "Kobo ID": record.get("kobo_id"),
+            "Origem": (
+                "Kobo"
+                if record["source"] == "kobo"
+                else "Manual"
+            )
+        }
 
-            # Exclude Kobo metadata from table.
-            if key.startswith("_"):
-                continue
+        for field in TABLE_FIELDS:
 
-            if isinstance(value, (dict, list)):
-                value = json.dumps(
-                    value,
-                    ensure_ascii=False
-                )
+            value = data.get(field)
 
-            row[f"Data: {key}"] = value
+            label = FIELD_LABELS.get(
+                field,
+                field
+            )
+
+            row[label] = display_value(
+                field,
+                value,
+                state=data.get(STATE)
+            )
+
+        row["Data do cadastro"] = record.get(
+            "submitted_at"
+        )
+
+        if record.get("deleted_at"):
+
+            row["Data da exclusão"] = record[
+                "deleted_at"
+            ]
 
         rows.append(row)
 
