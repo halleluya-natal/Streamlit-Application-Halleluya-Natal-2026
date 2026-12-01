@@ -4,21 +4,21 @@
         {
             "name": "start",
             "type": "start",
-            "$kuid": "LZR0BC8lM",
+            "$kuid": "d3ZCQOXNH",
             "$xpath": "start",
             "$autoname": "start"
         },
         {
             "name": "end",
             "type": "end",
-            "$kuid": "ZZwV1i4DT",
+            "$kuid": "kYBBbhbRo",
             "$xpath": "end",
             "$autoname": "end"
         },
         {
             "name": "deviceid",
             "type": "deviceid",
-            "$kuid": "I3bjJSeer",
+            "$kuid": "7VDyV3GfC",
             "$xpath": "deviceid",
             "$autoname": "deviceid"
         },
@@ -2900,12 +2900,22 @@
             "$autovalue": "cursos"
         },
         {
+            "name": "acamp_s",
+            "$kuid": "ru0tjTwau",
+            "label": [
+                "Acamp's"
+            ],
+            "order": 3,
+            "list_name": "wu2th62",
+            "$autovalue": "acamp_s"
+        },
+        {
             "name": "acolhimento",
             "$kuid": "rFslAt21e",
             "label": [
                 "Acolhimento"
             ],
-            "order": 3,
+            "order": 4,
             "list_name": "wu2th62",
             "$autovalue": "acolhimento"
         },
@@ -2915,7 +2925,7 @@
             "label": [
                 "Arquibancada"
             ],
-            "order": 4,
+            "order": 5,
             "list_name": "wu2th62",
             "$autovalue": "arquibancada"
         },
@@ -2925,7 +2935,7 @@
             "label": [
                 "Espaço da Misericórdia"
             ],
-            "order": 5,
+            "order": 6,
             "list_name": "wu2th62",
             "$autovalue": "espa_o_da_miseric_rdia"
         },
@@ -2935,7 +2945,7 @@
             "label": [
                 "Graminha"
             ],
-            "order": 6,
+            "order": 7,
             "list_name": "wu2th62",
             "$autovalue": "graminha"
         },
@@ -2945,7 +2955,7 @@
             "label": [
                 "Halle Street"
             ],
-            "order": 7,
+            "order": 8,
             "list_name": "wu2th62",
             "$autovalue": "halle_street"
         },
@@ -2955,7 +2965,7 @@
             "label": [
                 "Praça de Alimentação"
             ],
-            "order": 8,
+            "order": 9,
             "list_name": "wu2th62",
             "$autovalue": "pra_a_de_alimenta_o"
         },
@@ -2965,7 +2975,7 @@
             "label": [
                 "Stands"
             ],
-            "order": 9,
+            "order": 10,
             "list_name": "wu2th62",
             "$autovalue": "stands"
         },
@@ -2975,7 +2985,7 @@
             "label": [
                 "Outro"
             ],
-            "order": 10,
+            "order": 11,
             "list_name": "wu2th62",
             "$autovalue": "outro"
         }
