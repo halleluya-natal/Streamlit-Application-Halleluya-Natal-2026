@@ -206,3 +206,28 @@ def display_value(field, value, state=None):
     choices = get_choices(field, state)
 
     return choices.get(value, str(value))
+
+
+# ==================================================
+# RIO GRANDE DO NORTE MUNICIPALITIES
+# ==================================================
+
+RN_MUNICIPALITIES_PATH = (
+    Path(__file__).parent / "rn_municipalities.json"
+)
+
+with open(
+    RN_MUNICIPALITIES_PATH,
+    encoding="utf-8"
+) as file:
+
+    RN_MUNICIPALITIES_DATA = json.load(file)
+
+
+RN_MUNICIPALITIES = sorted(
+    {
+        municipality["nome"]
+        for municipality in RN_MUNICIPALITIES_DATA
+    },
+    key=str.casefold
+)
