@@ -1,0 +1,2989 @@
+{
+    "name": "Cadastro Integrado Halleluya Natal 2026",
+    "survey": [
+        {
+            "name": "start",
+            "type": "start",
+            "$kuid": "LZR0BC8lM",
+            "$xpath": "start",
+            "$autoname": "start"
+        },
+        {
+            "name": "end",
+            "type": "end",
+            "$kuid": "ZZwV1i4DT",
+            "$xpath": "end",
+            "$autoname": "end"
+        },
+        {
+            "name": "deviceid",
+            "type": "deviceid",
+            "$kuid": "I3bjJSeer",
+            "$xpath": "deviceid",
+            "$autoname": "deviceid"
+        },
+        {
+            "name": "group_gn0us58",
+            "type": "begin_group",
+            "$kuid": "bj4in79",
+            "label": [
+                "Cadastro Único"
+            ],
+            "$xpath": "group_gn0us58",
+            "required": false,
+            "$autoname": "group_gn0us58",
+            "appearance": "field-list"
+        },
+        {
+            "type": "text",
+            "$kuid": "nc7xa92",
+            "label": [
+                "Nome"
+            ],
+            "$xpath": "group_gn0us58/Nome",
+            "required": true,
+            "$autoname": "Nome"
+        },
+        {
+            "name": "phone_input",
+            "type": "text",
+            "$kuid": "yp9dz96",
+            "label": [
+                "Telefone"
+            ],
+            "$xpath": "group_gn0us58/phone_input",
+            "required": true,
+            "$autoname": "phone_input",
+            "appearance": "numbers",
+            "constraint": "string-length(translate(., ' ()-+', '')) >= 7 and string-length(translate(., ' ()-+', '')) <= 15 and not(regex(translate(., ' ()-+', ''), '^.*(.)\\1{7,}.*$'))",
+            "constraint_message": "Insira um número de telefone válido"
+        },
+        {
+            "name": "raw_phone",
+            "type": "calculate",
+            "$kuid": "ge9tf09",
+            "$xpath": "group_gn0us58/raw_phone",
+            "required": false,
+            "$autoname": "raw_phone",
+            "calculation": "translate(${phone_input}, ' ()-+', '')"
+        },
+        {
+            "name": "telefone_normalizado",
+            "type": "calculate",
+            "$kuid": "ut2fl54",
+            "$xpath": "group_gn0us58/telefone_normalizado",
+            "required": false,
+            "$autoname": "telefone_normalizado",
+            "calculation": "if(   starts-with(${phone_input}, '+') or starts-with(${phone_input}, '00'),   concat('+', if(starts-with(${raw_phone}, '00'), substr(${raw_phone}, 2, 20), ${raw_phone})),   if(     string-length(${raw_phone}) = 8,     concat('+5584', if(regex(${raw_phone}, '^[8-9]'), concat('9', ${raw_phone}), ${raw_phone})),     if(       string-length(${raw_phone}) = 9,       concat('+5584', ${raw_phone}),       if(         string-length(${raw_phone}) = 10 and regex(${raw_phone}, '^(1[1-9]|[2-9][1-9])'),         concat('+55', substr(${raw_phone}, 0, 2), if(regex(substr(${raw_phone}, 2, 10), '^[8-9]'), concat('9', substr(${raw_phone}, 2, 10)), substr(${raw_phone}, 2, 10))),         if(           string-length(${raw_phone}) = 11 and regex(${raw_phone}, '^(1[1-9]|[2-9][1-9])9'),           concat('+55', ${raw_phone}),           if(             starts-with(${raw_phone}, '55') and (string-length(${raw_phone}) = 12 or string-length(${raw_phone}) = 13),             concat('+', ${raw_phone}),             concat('+', ${raw_phone})           )         )       )     )   ) )"
+        },
+        {
+            "type": "note",
+            "$kuid": "lw29x39",
+            "label": [
+                "O telefone digitado é ${telefone_normalizado}"
+            ],
+            "$xpath": "group_gn0us58/O_telefone_digitado_telefone_normalizado",
+            "required": false,
+            "$autoname": "O_telefone_digitado_telefone_normalizado"
+        },
+        {
+            "hint": [
+                "Insira sua idade em anos (somente números)"
+            ],
+            "name": "Idade",
+            "type": "integer",
+            "$kuid": "og88a60",
+            "label": [
+                "Idade"
+            ],
+            "$xpath": "group_gn0us58/Idade",
+            "required": false,
+            "$autoname": "Idade",
+            "constraint": ". <= 150 and . >= 1",
+            "constraint_message": "Insira uma idade válida!"
+        },
+        {
+            "type": "select_one",
+            "$kuid": "oq1fi12",
+            "label": [
+                "Em qual LOCAL iria, caso fosse participar do Halleluya QUERO MAIS?"
+            ],
+            "$xpath": "group_gn0us58/Em_qual_LOCAL_iria_Halleluya_QUERO_MAIS",
+            "required": false,
+            "$autoname": "Em_qual_LOCAL_iria_Halleluya_QUERO_MAIS",
+            "appearance": "minimal",
+            "select_from_list_name": "rp8pg73"
+        },
+        {
+            "name": "Voc_mora_em_Natal_RN",
+            "type": "select_one",
+            "$kuid": "bi6fo03",
+            "label": [
+                "Você mora em Natal/RN?"
+            ],
+            "$xpath": "group_gn0us58/Voc_mora_em_Natal_RN",
+            "required": false,
+            "$autoname": "Voc_mora_em_Natal_RN",
+            "appearance": "horizontal-compact",
+            "select_from_list_name": "nk9pq07"
+        },
+        {
+            "hint": [
+                "Os bairros estão em ordem alfabética"
+            ],
+            "name": "Em_qual_bairro_de_Natal_voc_m",
+            "type": "select_one",
+            "$kuid": "rg49o83",
+            "label": [
+                "Em qual bairro de Natal você mora?"
+            ],
+            "$xpath": "group_gn0us58/Em_qual_bairro_de_Natal_voc_m",
+            "relevant": "${Voc_mora_em_Natal_RN} = 'sim'",
+            "required": false,
+            "$autoname": "Em_qual_bairro_de_Natal_voc_m",
+            "appearance": "minimal",
+            "select_from_list_name": "va8fj61"
+        },
+        {
+            "name": "Escreva_o_nome_do_seu_bairro_e",
+            "type": "text",
+            "$kuid": "oo3cx83",
+            "label": [
+                "Escreva o nome do seu bairro em Natal/RN"
+            ],
+            "$xpath": "group_gn0us58/Escreva_o_nome_do_seu_bairro_e",
+            "relevant": "${Voc_mora_em_Natal_RN} = 'sim' and ${Em_qual_bairro_de_Natal_voc_m} = 'outro'",
+            "required": false,
+            "$autoname": "Escreva_o_nome_do_seu_bairro_e"
+        },
+        {
+            "name": "Voc_mora_no_Rio_Grande_do_Nor",
+            "type": "select_one",
+            "$kuid": "ab16r83",
+            "label": [
+                "Você mora no Rio Grande do Norte?"
+            ],
+            "$xpath": "group_gn0us58/Voc_mora_no_Rio_Grande_do_Nor",
+            "relevant": "${Voc_mora_em_Natal_RN} = 'n_o'",
+            "required": false,
+            "$autoname": "Voc_mora_no_Rio_Grande_do_Nor",
+            "select_from_list_name": "yp1fb91"
+        },
+        {
+            "type": "text",
+            "$kuid": "ek6gv63",
+            "label": [
+                "Escreva o nome da cidade do Rio Grande do Norte em que você mora"
+            ],
+            "$xpath": "group_gn0us58/Escreva_o_nome_da_ci_rte_em_que_voc_mora",
+            "relevant": "${Voc_mora_em_Natal_RN} = 'n_o' and ${Voc_mora_no_Rio_Grande_do_Nor} = 'sim'",
+            "required": false,
+            "$autoname": "Escreva_o_nome_da_ci_rte_em_que_voc_mora"
+        },
+        {
+            "name": "group_sb7fq85",
+            "type": "begin_group",
+            "$kuid": "ep4gb71",
+            "label": [
+                "Participante mora fora do Rio Grande do Norte (RN)"
+            ],
+            "$xpath": "group_gn0us58/group_sb7fq85",
+            "relevant": "${Voc_mora_em_Natal_RN} = 'n_o' and ${Voc_mora_no_Rio_Grande_do_Nor} = 'n_o'",
+            "required": false,
+            "$autoname": "group_sb7fq85"
+        },
+        {
+            "hint": [
+                "Vamos encontrar o Shalom mais perto de você!"
+            ],
+            "name": "estado",
+            "type": "select_one",
+            "$kuid": "xs6vy18",
+            "label": [
+                "Em qual estado você mora?"
+            ],
+            "$xpath": "group_gn0us58/group_sb7fq85/estado",
+            "required": false,
+            "$autoname": "estado",
+            "appearance": "minimal",
+            "select_from_list_name": "js2sf41"
+        },
+        {
+            "hint": [
+                "Escolha o Shalom mais perto de você!"
+            ],
+            "name": "missao",
+            "type": "select_one",
+            "$kuid": "xj6sm89",
+            "label": [
+                "Localidade mais próxima de você"
+            ],
+            "$xpath": "group_gn0us58/group_sb7fq85/missao",
+            "required": false,
+            "$autoname": "missao",
+            "appearance": "minimal",
+            "choice_filter": "estado=${estado}",
+            "select_from_list_name": "qh4xr14"
+        },
+        {
+            "type": "end_group",
+            "$kuid": "/ep4gb71"
+        },
+        {
+            "type": "select_one",
+            "$kuid": "hc57t67",
+            "label": [
+                "É sua primeira vez no Halleluya?"
+            ],
+            "$xpath": "group_gn0us58/_sua_primeira_vez_no_Halleluya",
+            "required": false,
+            "$autoname": "_sua_primeira_vez_no_Halleluya",
+            "select_from_list_name": "ah8aj08"
+        },
+        {
+            "type": "select_one",
+            "$kuid": "fu0ox31",
+            "label": [
+                "Em qual espaço do Halleluya você está agora?"
+            ],
+            "$xpath": "group_gn0us58/Em_qual_espa_o_do_Ha_luya_voc_est_agora",
+            "required": false,
+            "$autoname": "Em_qual_espa_o_do_Ha_luya_voc_est_agora",
+            "appearance": "minimal",
+            "select_from_list_name": "wu2th62"
+        },
+        {
+            "type": "end_group",
+            "$kuid": "/bj4in79"
+        }
+    ],
+    "choices": [
+        {
+            "name": "petr_polis___natal",
+            "$kuid": "N9Rj7LKgD",
+            "label": [
+                "Petrópolis - Natal"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "petr_polis___natal"
+        },
+        {
+            "name": "planalto___natal",
+            "$kuid": "upCsZseeJ",
+            "label": [
+                "Planalto - Natal"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "planalto___natal"
+        },
+        {
+            "name": "zona_norte___natal",
+            "$kuid": "eTZW4Kgfo",
+            "label": [
+                "Zona Norte - Natal"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "zona_norte___natal"
+        },
+        {
+            "name": "nova_parnamirim",
+            "$kuid": "Dr7BRdfqt",
+            "label": [
+                "Nova Parnamirim"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "nova_parnamirim"
+        },
+        {
+            "name": "vera_cruz",
+            "$kuid": "HqJr1MWu2",
+            "label": [
+                "Vera Cruz"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "vera_cruz"
+        },
+        {
+            "name": "santa_cruz",
+            "$kuid": "LZKykyCkL",
+            "label": [
+                "Santa Cruz"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "santa_cruz"
+        },
+        {
+            "name": "cidade_da_esperan_a",
+            "$kuid": "nbDzJUlCK",
+            "label": [
+                "Cidade da Esperança"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "cidade_da_esperan_a"
+        },
+        {
+            "name": "s_o_gon_alo_do_amarante",
+            "$kuid": "q5McgydPY",
+            "label": [
+                "Amarante"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "s_o_gon_alo_do_amarante"
+        },
+        {
+            "name": "bairro_jardins__s_o_gon_alo",
+            "$kuid": "oCmYQRKAr",
+            "label": [
+                "Bairro Jardins (São Gonçalo)"
+            ],
+            "list_name": "rp8pg73",
+            "$autovalue": "bairro_jardins__s_o_gon_alo"
+        },
+        {
+            "name": "sim",
+            "$kuid": "6vbqZDt3j",
+            "label": [
+                "Sim"
+            ],
+            "list_name": "nk9pq07",
+            "$autovalue": "sim"
+        },
+        {
+            "name": "n_o",
+            "$kuid": "5SNpIHryD",
+            "label": [
+                "Não"
+            ],
+            "list_name": "nk9pq07",
+            "$autovalue": "n_o"
+        },
+        {
+            "name": "alecrim",
+            "$kuid": "6ZMySgpJc",
+            "label": [
+                "Alecrim"
+            ],
+            "order": 0,
+            "list_name": "va8fj61",
+            "$autovalue": "alecrim"
+        },
+        {
+            "name": "areia_preta",
+            "$kuid": "VLBqMlkyX",
+            "label": [
+                "Areia Preta"
+            ],
+            "order": 1,
+            "list_name": "va8fj61",
+            "$autovalue": "areia_preta"
+        },
+        {
+            "name": "barro_vermelho",
+            "$kuid": "Gwoz52vs5",
+            "label": [
+                "Barro Vermelho"
+            ],
+            "order": 2,
+            "list_name": "va8fj61",
+            "$autovalue": "barro_vermelho"
+        },
+        {
+            "name": "bom_pastor",
+            "$kuid": "r6gKDh4Ex",
+            "label": [
+                "Bom Pastor"
+            ],
+            "order": 3,
+            "list_name": "va8fj61",
+            "$autovalue": "bom_pastor"
+        },
+        {
+            "name": "candel_ria",
+            "$kuid": "om6CZo3Sp",
+            "label": [
+                "Candelária"
+            ],
+            "order": 4,
+            "list_name": "va8fj61",
+            "$autovalue": "candel_ria"
+        },
+        {
+            "name": "capim_macio",
+            "$kuid": "dAo4JmuqE",
+            "label": [
+                "Capim Macio"
+            ],
+            "order": 5,
+            "list_name": "va8fj61",
+            "$autovalue": "capim_macio"
+        },
+        {
+            "name": "cidade_alta",
+            "$kuid": "RVNWFz2tV",
+            "label": [
+                "Cidade Alta"
+            ],
+            "order": 6,
+            "list_name": "va8fj61",
+            "$autovalue": "cidade_alta"
+        },
+        {
+            "name": "cidade_da_esperan_a",
+            "$kuid": "5u43kK91Q",
+            "label": [
+                "Cidade da Esperança"
+            ],
+            "order": 7,
+            "list_name": "va8fj61",
+            "$autovalue": "cidade_da_esperan_a"
+        },
+        {
+            "name": "cidade_nova",
+            "$kuid": "GGh4nTa0j",
+            "label": [
+                "Cidade Nova"
+            ],
+            "order": 8,
+            "list_name": "va8fj61",
+            "$autovalue": "cidade_nova"
+        },
+        {
+            "name": "dix_sept_rosado",
+            "$kuid": "QKsgklw1n",
+            "label": [
+                "Dix-Sept Rosado"
+            ],
+            "order": 9,
+            "list_name": "va8fj61",
+            "$autovalue": "dix_sept_rosado"
+        },
+        {
+            "name": "felipe_camar_o",
+            "$kuid": "3t72P808s",
+            "label": [
+                "Felipe Camarão"
+            ],
+            "order": 10,
+            "list_name": "va8fj61",
+            "$autovalue": "felipe_camar_o"
+        },
+        {
+            "name": "guarapes",
+            "$kuid": "gQBvSzJFt",
+            "label": [
+                "Guarapes"
+            ],
+            "order": 11,
+            "list_name": "va8fj61",
+            "$autovalue": "guarapes"
+        },
+        {
+            "name": "igap",
+            "$kuid": "LwQW6Ymvq",
+            "label": [
+                "Igapó (Zona Norte)"
+            ],
+            "order": 12,
+            "list_name": "va8fj61",
+            "$autovalue": "igap"
+        },
+        {
+            "name": "lagoa_azul",
+            "$kuid": "UTq3bRHo4",
+            "label": [
+                "Lagoa Azul (Zona Norte)"
+            ],
+            "order": 13,
+            "list_name": "va8fj61",
+            "$autovalue": "lagoa_azul"
+        },
+        {
+            "name": "lagoa_nova",
+            "$kuid": "TgSri1n6T",
+            "label": [
+                "Lagoa Nova"
+            ],
+            "order": 14,
+            "list_name": "va8fj61",
+            "$autovalue": "lagoa_nova"
+        },
+        {
+            "name": "lagoa_seca",
+            "$kuid": "QnFO9pGt6",
+            "label": [
+                "Lagoa Seca"
+            ],
+            "order": 15,
+            "list_name": "va8fj61",
+            "$autovalue": "lagoa_seca"
+        },
+        {
+            "name": "m_e_lu_za",
+            "$kuid": "9yAkEL17V",
+            "label": [
+                "Mãe Luíza"
+            ],
+            "order": 16,
+            "list_name": "va8fj61",
+            "$autovalue": "m_e_lu_za"
+        },
+        {
+            "name": "morro_branco",
+            "$kuid": "4ZVrqqMn8",
+            "label": [
+                "Morro Branco"
+            ],
+            "order": 17,
+            "list_name": "va8fj61",
+            "$autovalue": "morro_branco"
+        },
+        {
+            "name": "ne_polis",
+            "$kuid": "FqCBhfDQs",
+            "label": [
+                "Neópolis"
+            ],
+            "order": 18,
+            "list_name": "va8fj61",
+            "$autovalue": "ne_polis"
+        },
+        {
+            "name": "nordeste",
+            "$kuid": "sseegU2K4",
+            "label": [
+                "Nordeste"
+            ],
+            "order": 19,
+            "list_name": "va8fj61",
+            "$autovalue": "nordeste"
+        },
+        {
+            "name": "nossa_senhora_da_apresenta_o",
+            "$kuid": "Ael8Fpety",
+            "label": [
+                "Nossa Senhora da Apresentação (Zona Norte)"
+            ],
+            "order": 20,
+            "list_name": "va8fj61",
+            "$autovalue": "nossa_senhora_da_apresenta_o"
+        },
+        {
+            "name": "nossa_senhora_de_nazar",
+            "$kuid": "HhJfzwbj3",
+            "label": [
+                "Nossa Senhora de Nazaré"
+            ],
+            "order": 21,
+            "list_name": "va8fj61",
+            "$autovalue": "nossa_senhora_de_nazar"
+        },
+        {
+            "name": "nova_descoberta",
+            "$kuid": "eD8B0rqIh",
+            "label": [
+                "Nova Descoberta"
+            ],
+            "order": 22,
+            "list_name": "va8fj61",
+            "$autovalue": "nova_descoberta"
+        },
+        {
+            "name": "paju_ara",
+            "$kuid": "jHPkZMfUb",
+            "label": [
+                "Pajuçara (Zona Norte)"
+            ],
+            "order": 23,
+            "list_name": "va8fj61",
+            "$autovalue": "paju_ara"
+        },
+        {
+            "name": "parque_das_colinas__zona_norte",
+            "$kuid": "LP7H5bEwT",
+            "label": [
+                "Parque das Colinas (Zona Norte)"
+            ],
+            "order": 24,
+            "list_name": "va8fj61",
+            "$autovalue": "parque_das_colinas__zona_norte"
+        },
+        {
+            "name": "petr_polis",
+            "$kuid": "GW4RvvVvU",
+            "label": [
+                "Petrópolis"
+            ],
+            "order": 25,
+            "list_name": "va8fj61",
+            "$autovalue": "petr_polis"
+        },
+        {
+            "name": "pitimbu",
+            "$kuid": "Lq498qBNc",
+            "label": [
+                "Pitimbu"
+            ],
+            "order": 26,
+            "list_name": "va8fj61",
+            "$autovalue": "pitimbu"
+        },
+        {
+            "name": "planalto",
+            "$kuid": "1EAtLYbk1",
+            "label": [
+                "Planalto"
+            ],
+            "order": 27,
+            "list_name": "va8fj61",
+            "$autovalue": "planalto"
+        },
+        {
+            "name": "ponta_negra",
+            "$kuid": "wTSUadthR",
+            "label": [
+                "Ponta Negra"
+            ],
+            "order": 28,
+            "list_name": "va8fj61",
+            "$autovalue": "ponta_negra"
+        },
+        {
+            "name": "potengi",
+            "$kuid": "Z7TcNjrhw",
+            "label": [
+                "Potengi (Zona Norte)"
+            ],
+            "order": 29,
+            "list_name": "va8fj61",
+            "$autovalue": "potengi"
+        },
+        {
+            "name": "praia_do_meio",
+            "$kuid": "w8ozCEPN4",
+            "label": [
+                "Praia do Meio"
+            ],
+            "order": 30,
+            "list_name": "va8fj61",
+            "$autovalue": "praia_do_meio"
+        },
+        {
+            "name": "quintas",
+            "$kuid": "43atWjm6Q",
+            "label": [
+                "Quintas"
+            ],
+            "order": 31,
+            "list_name": "va8fj61",
+            "$autovalue": "quintas"
+        },
+        {
+            "name": "redinha",
+            "$kuid": "7Q1qfrRxv",
+            "label": [
+                "Redinha (Zona Norte)"
+            ],
+            "order": 32,
+            "list_name": "va8fj61",
+            "$autovalue": "redinha"
+        },
+        {
+            "name": "ribeira",
+            "$kuid": "ToE8fkKbT",
+            "label": [
+                "Ribeira"
+            ],
+            "order": 33,
+            "list_name": "va8fj61",
+            "$autovalue": "ribeira"
+        },
+        {
+            "name": "rocas",
+            "$kuid": "iiZ6vf6fQ",
+            "label": [
+                "Rocas"
+            ],
+            "order": 34,
+            "list_name": "va8fj61",
+            "$autovalue": "rocas"
+        },
+        {
+            "name": "salinas",
+            "$kuid": "CtX3e18ek",
+            "label": [
+                "Salinas (Zona Norte)"
+            ],
+            "order": 35,
+            "list_name": "va8fj61",
+            "$autovalue": "salinas"
+        },
+        {
+            "name": "santos_reis",
+            "$kuid": "NzlDxR3gp",
+            "label": [
+                "Santos Reis"
+            ],
+            "order": 36,
+            "list_name": "va8fj61",
+            "$autovalue": "santos_reis"
+        },
+        {
+            "name": "tirol",
+            "$kuid": "5G3RcAlQd",
+            "label": [
+                "Tirol"
+            ],
+            "order": 37,
+            "list_name": "va8fj61",
+            "$autovalue": "tirol"
+        },
+        {
+            "name": "outro",
+            "$kuid": "pC5Pa0JgF",
+            "label": [
+                "Outro"
+            ],
+            "order": 38,
+            "list_name": "va8fj61",
+            "$autovalue": "outro"
+        },
+        {
+            "name": "sim",
+            "$kuid": "DOI9AcVGb",
+            "label": [
+                "Sim"
+            ],
+            "list_name": "yp1fb91",
+            "$autovalue": "sim"
+        },
+        {
+            "name": "n_o",
+            "$kuid": "I8UcGC4SQ",
+            "label": [
+                "Não"
+            ],
+            "list_name": "yp1fb91",
+            "$autovalue": "n_o"
+        },
+        {
+            "name": "acre",
+            "$kuid": "DWbKfhASu",
+            "label": [
+                "Acre"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "acre"
+        },
+        {
+            "name": "alagoas",
+            "$kuid": "zUUozAbaU",
+            "label": [
+                "Alagoas"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "alagoas"
+        },
+        {
+            "name": "amapa",
+            "$kuid": "CWXMlkJxQ",
+            "label": [
+                "Amapá"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "amapa"
+        },
+        {
+            "name": "amazonas",
+            "$kuid": "NlHhEXKzF",
+            "label": [
+                "Amazonas"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "amazonas"
+        },
+        {
+            "name": "bahia",
+            "$kuid": "fx2P4Kh9X",
+            "label": [
+                "Bahia"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "bahia"
+        },
+        {
+            "name": "ceara",
+            "$kuid": "D0pJVemUm",
+            "label": [
+                "Ceará"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "ceara"
+        },
+        {
+            "name": "distrito_federal",
+            "$kuid": "iKlyCyV7M",
+            "label": [
+                "Distrito Federal"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "distrito_federal"
+        },
+        {
+            "name": "espirito_santo",
+            "$kuid": "a5VseDQ4E",
+            "label": [
+                "Espírito Santo"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "espirito_santo"
+        },
+        {
+            "name": "goias",
+            "$kuid": "IVTq1wlEH",
+            "label": [
+                "Goiás"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "goias"
+        },
+        {
+            "name": "maranhao",
+            "$kuid": "6L2EN3yrA",
+            "label": [
+                "Maranhão"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "maranhao"
+        },
+        {
+            "name": "mato_grosso",
+            "$kuid": "SAnAcPSum",
+            "label": [
+                "Mato Grosso"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "mato_grosso"
+        },
+        {
+            "name": "mato_grosso_do_sul",
+            "$kuid": "ekRisH7Na",
+            "label": [
+                "Mato Grosso do Sul"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "mato_grosso_do_sul"
+        },
+        {
+            "name": "minas_gerais",
+            "$kuid": "kI87FEz3z",
+            "label": [
+                "Minas Gerais"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "minas_gerais"
+        },
+        {
+            "name": "para",
+            "$kuid": "eHeKWIiAy",
+            "label": [
+                "Pará"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "para"
+        },
+        {
+            "name": "paraiba",
+            "$kuid": "2hzuZSv71",
+            "label": [
+                "Paraíba"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "paraiba"
+        },
+        {
+            "name": "parana",
+            "$kuid": "HQzvhKBtS",
+            "label": [
+                "Paraná"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "parana"
+        },
+        {
+            "name": "pernambuco",
+            "$kuid": "zXW7Ib80h",
+            "label": [
+                "Pernambuco"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "pernambuco"
+        },
+        {
+            "name": "piaui",
+            "$kuid": "zSyfGEwvk",
+            "label": [
+                "Piauí"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "piaui"
+        },
+        {
+            "name": "rio_de_janeiro_estado",
+            "$kuid": "Tb3DU7vhm",
+            "label": [
+                "Rio de Janeiro"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "rio_de_janeiro_estado"
+        },
+        {
+            "name": "rio_grande_do_sul",
+            "$kuid": "j6kKP0RHm",
+            "label": [
+                "Rio Grande do Sul"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "rio_grande_do_sul"
+        },
+        {
+            "name": "roraima",
+            "$kuid": "MZ61XCtwg",
+            "label": [
+                "Roraima"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "roraima"
+        },
+        {
+            "name": "santa_catarina",
+            "$kuid": "Mby7a7pON",
+            "label": [
+                "Santa Catarina"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "santa_catarina"
+        },
+        {
+            "name": "sao_paulo_estado",
+            "$kuid": "fJ3lCFCis",
+            "label": [
+                "São Paulo"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "sao_paulo_estado"
+        },
+        {
+            "name": "sergipe",
+            "$kuid": "1r6aT5MdY",
+            "label": [
+                "Sergipe"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "sergipe"
+        },
+        {
+            "name": "tocantins",
+            "$kuid": "wosk7RLtX",
+            "label": [
+                "Tocantins"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "tocantins"
+        },
+        {
+            "name": "_alemanha",
+            "$kuid": "UlsKgpPgx",
+            "label": [
+                "Fora do Brasil: Alemanha"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_alemanha"
+        },
+        {
+            "name": "_angola",
+            "$kuid": "MYBXPRa36",
+            "label": [
+                "Fora do Brasil: Angola"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_angola"
+        },
+        {
+            "name": "_argelia",
+            "$kuid": "usgUafs1g",
+            "label": [
+                "Fora do Brasil: Argélia"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_argelia"
+        },
+        {
+            "name": "_argentina",
+            "$kuid": "6dOmWKQvg",
+            "label": [
+                "Fora do Brasil: Argentina"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_argentina"
+        },
+        {
+            "name": "_bolivia",
+            "$kuid": "v8hiDPSHQ",
+            "label": [
+                "Fora do Brasil: Bolívia"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_bolivia"
+        },
+        {
+            "name": "_cabo_verde",
+            "$kuid": "OBeSdJXOV",
+            "label": [
+                "Fora do Brasil: Cabo Verde"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_cabo_verde"
+        },
+        {
+            "name": "_canada",
+            "$kuid": "rUiY5LDQt",
+            "label": [
+                "Fora do Brasil: Canadá"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_canada"
+        },
+        {
+            "name": "_chile",
+            "$kuid": "HoSJgoWyp",
+            "label": [
+                "Fora do Brasil: Chile"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_chile"
+        },
+        {
+            "name": "_colombia",
+            "$kuid": "41GRvLG2i",
+            "label": [
+                "Fora do Brasil: Colômbia"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_colombia"
+        },
+        {
+            "name": "_equador",
+            "$kuid": "hyQcwtdof",
+            "label": [
+                "Fora do Brasil: Equador"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_equador"
+        },
+        {
+            "name": "_espanha",
+            "$kuid": "uNwoHafXo",
+            "label": [
+                "Fora do Brasil: Espanha"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_espanha"
+        },
+        {
+            "name": "_estados_unidos",
+            "$kuid": "tbw7zdhty",
+            "label": [
+                "Fora do Brasil: Estados Unidos"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_estados_unidos"
+        },
+        {
+            "name": "_filipinas",
+            "$kuid": "pf8Xq48DV",
+            "label": [
+                "Fora do Brasil: Filipinas"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_filipinas"
+        },
+        {
+            "name": "_franca",
+            "$kuid": "AnLkUMq6L",
+            "label": [
+                "Fora do Brasil: França"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_franca"
+        },
+        {
+            "name": "_hungria",
+            "$kuid": "WqwZ8dBWz",
+            "label": [
+                "Fora do Brasil: Hungria"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_hungria"
+        },
+        {
+            "name": "_inglaterra",
+            "$kuid": "aHtq3Oc8c",
+            "label": [
+                "Fora do Brasil: Inglaterra"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_inglaterra"
+        },
+        {
+            "name": "_irlanda",
+            "$kuid": "J5Mm7sc3L",
+            "label": [
+                "Fora do Brasil: Irlanda"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_irlanda"
+        },
+        {
+            "name": "_italia",
+            "$kuid": "JEmSb4n1a",
+            "label": [
+                "Fora do Brasil: Itália"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_italia"
+        },
+        {
+            "name": "_madagascar",
+            "$kuid": "LfwBV3Lbr",
+            "label": [
+                "Fora do Brasil: Madagascar"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_madagascar"
+        },
+        {
+            "name": "_mocambique",
+            "$kuid": "i14UyqfIL",
+            "label": [
+                "Fora do Brasil: Moçambique"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_mocambique"
+        },
+        {
+            "name": "_panama",
+            "$kuid": "sH3fOxRXZ",
+            "label": [
+                "Fora do Brasil: Panamá"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_panama"
+        },
+        {
+            "name": "_paraguai",
+            "$kuid": "nNo8848js",
+            "label": [
+                "Fora do Brasil: Paraguai"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_paraguai"
+        },
+        {
+            "name": "_peru",
+            "$kuid": "x5tSKRYSh",
+            "label": [
+                "Fora do Brasil: Peru"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_peru"
+        },
+        {
+            "name": "_polonia",
+            "$kuid": "ezBlF272c",
+            "label": [
+                "Fora do Brasil: Polônia"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_polonia"
+        },
+        {
+            "name": "_portugal",
+            "$kuid": "muOz91kNC",
+            "label": [
+                "Fora do Brasil: Portugal"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_portugal"
+        },
+        {
+            "name": "_suica",
+            "$kuid": "aKppWCuVl",
+            "label": [
+                "Fora do Brasil: Suíça"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_suica"
+        },
+        {
+            "name": "_tunisia",
+            "$kuid": "sm3x8Zh1d",
+            "label": [
+                "Fora do Brasil: Tunísia"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_tunisia"
+        },
+        {
+            "name": "_uruguai",
+            "$kuid": "tGwrAM7Po",
+            "label": [
+                "Fora do Brasil: Uruguai"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_uruguai"
+        },
+        {
+            "name": "_nenhum",
+            "$kuid": "OmEHbRxlA",
+            "label": [
+                "Nenhum Local é Próximo para Mim"
+            ],
+            "list_name": "js2sf41",
+            "$autovalue": "_nenhum"
+        },
+        {
+            "name": "cruzeiro_do_sul",
+            "$kuid": "dWizawHgr",
+            "label": [
+                "Cruzeiro do Sul"
+            ],
+            "estado": "acre",
+            "list_name": "qh4xr14",
+            "$autovalue": "cruzeiro_do_sul"
+        },
+        {
+            "name": "rio_branco",
+            "$kuid": "I00TplFmi",
+            "label": [
+                "Rio Branco"
+            ],
+            "estado": "acre",
+            "list_name": "qh4xr14",
+            "$autovalue": "rio_branco"
+        },
+        {
+            "name": "arapiraca",
+            "$kuid": "LHloiPNJN",
+            "label": [
+                "Arapiraca"
+            ],
+            "estado": "alagoas",
+            "list_name": "qh4xr14",
+            "$autovalue": "arapiraca"
+        },
+        {
+            "name": "maceio",
+            "$kuid": "kEEn91UQf",
+            "label": [
+                "Maceió"
+            ],
+            "estado": "alagoas",
+            "list_name": "qh4xr14",
+            "$autovalue": "maceio"
+        },
+        {
+            "name": "macapa",
+            "$kuid": "xrDSMKjFT",
+            "label": [
+                "Macapá"
+            ],
+            "estado": "amapa",
+            "list_name": "qh4xr14",
+            "$autovalue": "macapa"
+        },
+        {
+            "name": "santana",
+            "$kuid": "ouoJ7Ri4C",
+            "label": [
+                "Santana"
+            ],
+            "estado": "amapa",
+            "list_name": "qh4xr14",
+            "$autovalue": "santana"
+        },
+        {
+            "name": "manaus",
+            "$kuid": "srcn0SKXj",
+            "label": [
+                "Manaus"
+            ],
+            "estado": "amazonas",
+            "list_name": "qh4xr14",
+            "$autovalue": "manaus"
+        },
+        {
+            "name": "alagoinhas",
+            "$kuid": "sRjYuMt54",
+            "label": [
+                "Alagoinhas"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "alagoinhas"
+        },
+        {
+            "name": "amargosa",
+            "$kuid": "Ze8L5xWPC",
+            "label": [
+                "Amargosa"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "amargosa"
+        },
+        {
+            "name": "camacari",
+            "$kuid": "25i8EUtR1",
+            "label": [
+                "Camaçari"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "camacari"
+        },
+        {
+            "name": "eunapolis",
+            "$kuid": "dcekP1NBl",
+            "label": [
+                "Eunápolis"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "eunapolis"
+        },
+        {
+            "name": "feira_de_santana",
+            "$kuid": "hXIsfoC0G",
+            "label": [
+                "Feira de Santana"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "feira_de_santana"
+        },
+        {
+            "name": "juazeiro",
+            "$kuid": "5c22vu6YJ",
+            "label": [
+                "Juazeiro"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "juazeiro"
+        },
+        {
+            "name": "salvador",
+            "$kuid": "b0DN72PF2",
+            "label": [
+                "Salvador"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "salvador"
+        },
+        {
+            "name": "senhor_do_bonfim",
+            "$kuid": "zfXH0UB86",
+            "label": [
+                "Senhor do Bonfim"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "senhor_do_bonfim"
+        },
+        {
+            "name": "serrinha",
+            "$kuid": "AzAgG4MqF",
+            "label": [
+                "Serrinha"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "serrinha"
+        },
+        {
+            "name": "vitoria_da_conquista",
+            "$kuid": "hfSebky7o",
+            "label": [
+                "Vitória da Conquista"
+            ],
+            "estado": "bahia",
+            "list_name": "qh4xr14",
+            "$autovalue": "vitoria_da_conquista"
+        },
+        {
+            "name": "aquiraz",
+            "$kuid": "q0djxrjzm",
+            "label": [
+                "Aquiraz"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "aquiraz"
+        },
+        {
+            "name": "aracati",
+            "$kuid": "wxiKioFsi",
+            "label": [
+                "Aracati"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "aracati"
+        },
+        {
+            "name": "barreira",
+            "$kuid": "jDbURgYSr",
+            "label": [
+                "Barreira"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "barreira"
+        },
+        {
+            "name": "caucaia",
+            "$kuid": "iGyyo3xuY",
+            "label": [
+                "Caucaia"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "caucaia"
+        },
+        {
+            "name": "chorozinho",
+            "$kuid": "F5dzX8yuv",
+            "label": [
+                "Chorozinho"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "chorozinho"
+        },
+        {
+            "name": "crateus",
+            "$kuid": "b6XlqkfxN",
+            "label": [
+                "Crateús"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "crateus"
+        },
+        {
+            "name": "eusebio",
+            "$kuid": "gxOpKdCBq",
+            "label": [
+                "Eusébio"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "eusebio"
+        },
+        {
+            "name": "fortaleza",
+            "$kuid": "g8zsKmyJa",
+            "label": [
+                "Fortaleza"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "fortaleza"
+        },
+        {
+            "name": "horizonte",
+            "$kuid": "jk8aduoBH",
+            "label": [
+                "Horizonte"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "horizonte"
+        },
+        {
+            "name": "iguatu",
+            "$kuid": "RTZQtXW6I",
+            "label": [
+                "Iguatu"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "iguatu"
+        },
+        {
+            "name": "itaitinga",
+            "$kuid": "9sDvokLpj",
+            "label": [
+                "Itaitinga"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "itaitinga"
+        },
+        {
+            "name": "itapipoca",
+            "$kuid": "19HFOQtKR",
+            "label": [
+                "Itapipoca"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "itapipoca"
+        },
+        {
+            "name": "juazeiro_do_norte",
+            "$kuid": "yvOnB2AZg",
+            "label": [
+                "Juazeiro do Norte"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "juazeiro_do_norte"
+        },
+        {
+            "name": "pacajus",
+            "$kuid": "1eM3ULAOo",
+            "label": [
+                "Pacajus"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "pacajus"
+        },
+        {
+            "name": "quixada",
+            "$kuid": "WeB7tcrul",
+            "label": [
+                "Quixadá"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "quixada"
+        },
+        {
+            "name": "redencao",
+            "$kuid": "cFrXKTybK",
+            "label": [
+                "Redenção"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "redencao"
+        },
+        {
+            "name": "sao_benedito",
+            "$kuid": "3j7tb2CWW",
+            "label": [
+                "São Benedito"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "sao_benedito"
+        },
+        {
+            "name": "sao_goncalo_do_amarante",
+            "$kuid": "EmIzZ1TaY",
+            "label": [
+                "São Gonçalo do Amarante"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "sao_goncalo_do_amarante"
+        },
+        {
+            "name": "sobral",
+            "$kuid": "yrwrYBahm",
+            "label": [
+                "Sobral"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "sobral"
+        },
+        {
+            "name": "tiangua",
+            "$kuid": "ZWD5KJl4V",
+            "label": [
+                "Tianguá"
+            ],
+            "estado": "ceara",
+            "list_name": "qh4xr14",
+            "$autovalue": "tiangua"
+        },
+        {
+            "name": "brasilia",
+            "$kuid": "jP95OFB8e",
+            "label": [
+                "Brasília"
+            ],
+            "estado": "distrito_federal",
+            "list_name": "qh4xr14",
+            "$autovalue": "brasilia"
+        },
+        {
+            "name": "colatina",
+            "$kuid": "c7zFcKQmV",
+            "label": [
+                "Colatina"
+            ],
+            "estado": "espirito_santo",
+            "list_name": "qh4xr14",
+            "$autovalue": "colatina"
+        },
+        {
+            "name": "vitoria",
+            "$kuid": "mew4E0qvS",
+            "label": [
+                "Vitória"
+            ],
+            "estado": "espirito_santo",
+            "list_name": "qh4xr14",
+            "$autovalue": "vitoria"
+        },
+        {
+            "name": "goiania",
+            "$kuid": "OWrQW3ZHu",
+            "label": [
+                "Goiânia"
+            ],
+            "estado": "goias",
+            "list_name": "qh4xr14",
+            "$autovalue": "goiania"
+        },
+        {
+            "name": "balsas",
+            "$kuid": "oF63f0GeC",
+            "label": [
+                "Balsas"
+            ],
+            "estado": "maranhao",
+            "list_name": "qh4xr14",
+            "$autovalue": "balsas"
+        },
+        {
+            "name": "brejo",
+            "$kuid": "qCwvzzdYx",
+            "label": [
+                "Brejo"
+            ],
+            "estado": "maranhao",
+            "list_name": "qh4xr14",
+            "$autovalue": "brejo"
+        },
+        {
+            "name": "buriti_bravo",
+            "$kuid": "Fc0tZLQpW",
+            "label": [
+                "Buriti Bravo"
+            ],
+            "estado": "maranhao",
+            "list_name": "qh4xr14",
+            "$autovalue": "buriti_bravo"
+        },
+        {
+            "name": "chapadinha",
+            "$kuid": "AeFHXoTUD",
+            "label": [
+                "Chapadinha"
+            ],
+            "estado": "maranhao",
+            "list_name": "qh4xr14",
+            "$autovalue": "chapadinha"
+        },
+        {
+            "name": "imperatriz",
+            "$kuid": "FoNKHTaQS",
+            "label": [
+                "Imperatriz"
+            ],
+            "estado": "maranhao",
+            "list_name": "qh4xr14",
+            "$autovalue": "imperatriz"
+        },
+        {
+            "name": "sao_luis",
+            "$kuid": "dP24wiw1E",
+            "label": [
+                "São Luís"
+            ],
+            "estado": "maranhao",
+            "list_name": "qh4xr14",
+            "$autovalue": "sao_luis"
+        },
+        {
+            "name": "cuiaba",
+            "$kuid": "G6Qft51v3",
+            "label": [
+                "Cuiabá"
+            ],
+            "estado": "mato_grosso",
+            "list_name": "qh4xr14",
+            "$autovalue": "cuiaba"
+        },
+        {
+            "name": "campo_grande",
+            "$kuid": "QwhKDF54n",
+            "label": [
+                "Campo Grande"
+            ],
+            "estado": "mato_grosso_do_sul",
+            "list_name": "qh4xr14",
+            "$autovalue": "campo_grande"
+        },
+        {
+            "name": "belo_horizonte",
+            "$kuid": "83ez9RwJj",
+            "label": [
+                "Belo Horizonte"
+            ],
+            "estado": "minas_gerais",
+            "list_name": "qh4xr14",
+            "$autovalue": "belo_horizonte"
+        },
+        {
+            "name": "juiz_de_fora",
+            "$kuid": "oTsUtYzbe",
+            "label": [
+                "Juiz de Fora"
+            ],
+            "estado": "minas_gerais",
+            "list_name": "qh4xr14",
+            "$autovalue": "juiz_de_fora"
+        },
+        {
+            "name": "patos_de_minas",
+            "$kuid": "DelWb4mtS",
+            "label": [
+                "Patos de Minas"
+            ],
+            "estado": "minas_gerais",
+            "list_name": "qh4xr14",
+            "$autovalue": "patos_de_minas"
+        },
+        {
+            "name": "ananindeua",
+            "$kuid": "66fIVxfCB",
+            "label": [
+                "Ananindeua"
+            ],
+            "estado": "para",
+            "list_name": "qh4xr14",
+            "$autovalue": "ananindeua"
+        },
+        {
+            "name": "belem",
+            "$kuid": "V7IrWFA2X",
+            "label": [
+                "Belém"
+            ],
+            "estado": "para",
+            "list_name": "qh4xr14",
+            "$autovalue": "belem"
+        },
+        {
+            "name": "braganca",
+            "$kuid": "PFE4TKb2p",
+            "label": [
+                "Bragança"
+            ],
+            "estado": "para",
+            "list_name": "qh4xr14",
+            "$autovalue": "braganca"
+        },
+        {
+            "name": "cameta",
+            "$kuid": "e7SCHV3EZ",
+            "label": [
+                "Cametá"
+            ],
+            "estado": "para",
+            "list_name": "qh4xr14",
+            "$autovalue": "cameta"
+        },
+        {
+            "name": "chaves",
+            "$kuid": "syDjGEwSe",
+            "label": [
+                "Chaves"
+            ],
+            "estado": "para",
+            "list_name": "qh4xr14",
+            "$autovalue": "chaves"
+        },
+        {
+            "name": "santarem",
+            "$kuid": "xeDORqTU4",
+            "label": [
+                "Santarém"
+            ],
+            "estado": "para",
+            "list_name": "qh4xr14",
+            "$autovalue": "santarem"
+        },
+        {
+            "name": "cajazeiras",
+            "$kuid": "aODbiNSs7",
+            "label": [
+                "Cajazeiras"
+            ],
+            "estado": "paraiba",
+            "list_name": "qh4xr14",
+            "$autovalue": "cajazeiras"
+        },
+        {
+            "name": "campina_grande",
+            "$kuid": "MwpybOcNI",
+            "label": [
+                "Campina Grande"
+            ],
+            "estado": "paraiba",
+            "list_name": "qh4xr14",
+            "$autovalue": "campina_grande"
+        },
+        {
+            "name": "joao_pessoa",
+            "$kuid": "7VodU12W0",
+            "label": [
+                "João Pessoa"
+            ],
+            "estado": "paraiba",
+            "list_name": "qh4xr14",
+            "$autovalue": "joao_pessoa"
+        },
+        {
+            "name": "patos",
+            "$kuid": "vXbhg9ObA",
+            "label": [
+                "Patos"
+            ],
+            "estado": "paraiba",
+            "list_name": "qh4xr14",
+            "$autovalue": "patos"
+        },
+        {
+            "name": "curitiba",
+            "$kuid": "6pQV8lSOW",
+            "label": [
+                "Curitiba"
+            ],
+            "estado": "parana",
+            "list_name": "qh4xr14",
+            "$autovalue": "curitiba"
+        },
+        {
+            "name": "foz_do_iguacu",
+            "$kuid": "nUgJkaQWG",
+            "label": [
+                "Foz do Iguaçu"
+            ],
+            "estado": "parana",
+            "list_name": "qh4xr14",
+            "$autovalue": "foz_do_iguacu"
+        },
+        {
+            "name": "guarapuava",
+            "$kuid": "irKRBP0Vp",
+            "label": [
+                "Guarapuava"
+            ],
+            "estado": "parana",
+            "list_name": "qh4xr14",
+            "$autovalue": "guarapuava"
+        },
+        {
+            "name": "londrina",
+            "$kuid": "j2zoRRF7S",
+            "label": [
+                "Londrina"
+            ],
+            "estado": "parana",
+            "list_name": "qh4xr14",
+            "$autovalue": "londrina"
+        },
+        {
+            "name": "maringa",
+            "$kuid": "GLarH2q1P",
+            "label": [
+                "Maringá"
+            ],
+            "estado": "parana",
+            "list_name": "qh4xr14",
+            "$autovalue": "maringa"
+        },
+        {
+            "name": "ponta_grossa",
+            "$kuid": "wTD8iB4OK",
+            "label": [
+                "Ponta Grossa"
+            ],
+            "estado": "parana",
+            "list_name": "qh4xr14",
+            "$autovalue": "ponta_grossa"
+        },
+        {
+            "name": "arcoverde",
+            "$kuid": "pmwbNoKHf",
+            "label": [
+                "Arcoverde"
+            ],
+            "estado": "pernambuco",
+            "list_name": "qh4xr14",
+            "$autovalue": "arcoverde"
+        },
+        {
+            "name": "caruaru",
+            "$kuid": "Q2GXNJUZo",
+            "label": [
+                "Caruaru"
+            ],
+            "estado": "pernambuco",
+            "list_name": "qh4xr14",
+            "$autovalue": "caruaru"
+        },
+        {
+            "name": "garanhuns",
+            "$kuid": "9zqW2naQh",
+            "label": [
+                "Garanhuns"
+            ],
+            "estado": "pernambuco",
+            "list_name": "qh4xr14",
+            "$autovalue": "garanhuns"
+        },
+        {
+            "name": "moreilandia",
+            "$kuid": "En93daWJv",
+            "label": [
+                "Moreilândia"
+            ],
+            "estado": "pernambuco",
+            "list_name": "qh4xr14",
+            "$autovalue": "moreilandia"
+        },
+        {
+            "name": "petrolina",
+            "$kuid": "Gj4C3Hk71",
+            "label": [
+                "Petrolina"
+            ],
+            "estado": "pernambuco",
+            "list_name": "qh4xr14",
+            "$autovalue": "petrolina"
+        },
+        {
+            "name": "recife",
+            "$kuid": "QQmRnfbj9",
+            "label": [
+                "Recife"
+            ],
+            "estado": "pernambuco",
+            "list_name": "qh4xr14",
+            "$autovalue": "recife"
+        },
+        {
+            "name": "sirinhaem",
+            "$kuid": "ZQaFSwLpx",
+            "label": [
+                "Sirinhaém"
+            ],
+            "estado": "pernambuco",
+            "list_name": "qh4xr14",
+            "$autovalue": "sirinhaem"
+        },
+        {
+            "name": "parnaiba",
+            "$kuid": "jRG1DgBj3",
+            "label": [
+                "Parnaíba"
+            ],
+            "estado": "piaui",
+            "list_name": "qh4xr14",
+            "$autovalue": "parnaiba"
+        },
+        {
+            "name": "picos",
+            "$kuid": "a0XJt8v4A",
+            "label": [
+                "Picos"
+            ],
+            "estado": "piaui",
+            "list_name": "qh4xr14",
+            "$autovalue": "picos"
+        },
+        {
+            "name": "teresina",
+            "$kuid": "79e7lmYu9",
+            "label": [
+                "Teresina"
+            ],
+            "estado": "piaui",
+            "list_name": "qh4xr14",
+            "$autovalue": "teresina"
+        },
+        {
+            "name": "campos",
+            "$kuid": "Cyqegn2Fv",
+            "label": [
+                "Campos"
+            ],
+            "estado": "rio_de_janeiro_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "campos"
+        },
+        {
+            "name": "macae",
+            "$kuid": "01kGTmutn",
+            "label": [
+                "Macaé"
+            ],
+            "estado": "rio_de_janeiro_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "macae"
+        },
+        {
+            "name": "niteroi",
+            "$kuid": "RMj2HKVsB",
+            "label": [
+                "Niterói"
+            ],
+            "estado": "rio_de_janeiro_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "niteroi"
+        },
+        {
+            "name": "nova_friburgo",
+            "$kuid": "fJ5lXjXHs",
+            "label": [
+                "Nova Friburgo"
+            ],
+            "estado": "rio_de_janeiro_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "nova_friburgo"
+        },
+        {
+            "name": "petropolis",
+            "$kuid": "DF57iTjNV",
+            "label": [
+                "Petrópolis"
+            ],
+            "estado": "rio_de_janeiro_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "petropolis"
+        },
+        {
+            "name": "rio_de_janeiro_cidade",
+            "$kuid": "umcmryJIw",
+            "label": [
+                "Rio de Janeiro"
+            ],
+            "estado": "rio_de_janeiro_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "rio_de_janeiro_cidade"
+        },
+        {
+            "name": "tres_rios",
+            "$kuid": "xlrBh6V2p",
+            "label": [
+                "Três Rios"
+            ],
+            "estado": "rio_de_janeiro_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "tres_rios"
+        },
+        {
+            "name": "novo_hamburgo",
+            "$kuid": "hDAMBLx39",
+            "label": [
+                "Novo Hamburgo"
+            ],
+            "estado": "rio_grande_do_sul",
+            "list_name": "qh4xr14",
+            "$autovalue": "novo_hamburgo"
+        },
+        {
+            "name": "pelotas",
+            "$kuid": "mxAd0Lijw",
+            "label": [
+                "Pelotas"
+            ],
+            "estado": "rio_grande_do_sul",
+            "list_name": "qh4xr14",
+            "$autovalue": "pelotas"
+        },
+        {
+            "name": "porto_alegre",
+            "$kuid": "ncqMWX9Kx",
+            "label": [
+                "Porto Alegre"
+            ],
+            "estado": "rio_grande_do_sul",
+            "list_name": "qh4xr14",
+            "$autovalue": "porto_alegre"
+        },
+        {
+            "name": "rio_grande",
+            "$kuid": "1M7vbSAxQ",
+            "label": [
+                "Rio Grande"
+            ],
+            "estado": "rio_grande_do_sul",
+            "list_name": "qh4xr14",
+            "$autovalue": "rio_grande"
+        },
+        {
+            "name": "boa_vista",
+            "$kuid": "RMSXwRoQm",
+            "label": [
+                "Boa Vista"
+            ],
+            "estado": "roraima",
+            "list_name": "qh4xr14",
+            "$autovalue": "boa_vista"
+        },
+        {
+            "name": "florianopolis",
+            "$kuid": "B2lQ4rV3h",
+            "label": [
+                "Florianópolis"
+            ],
+            "estado": "santa_catarina",
+            "list_name": "qh4xr14",
+            "$autovalue": "florianopolis"
+        },
+        {
+            "name": "jaragua_do_sul",
+            "$kuid": "V0b4S7T6p",
+            "label": [
+                "Jaraguá do Sul"
+            ],
+            "estado": "santa_catarina",
+            "list_name": "qh4xr14",
+            "$autovalue": "jaragua_do_sul"
+        },
+        {
+            "name": "joinville",
+            "$kuid": "FCv6ACppX",
+            "label": [
+                "Joinville"
+            ],
+            "estado": "santa_catarina",
+            "list_name": "qh4xr14",
+            "$autovalue": "joinville"
+        },
+        {
+            "name": "aparecida",
+            "$kuid": "IexsYGfIq",
+            "label": [
+                "Aparecida"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "aparecida"
+        },
+        {
+            "name": "araraquara",
+            "$kuid": "ApNrjpukA",
+            "label": [
+                "Araraquara"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "araraquara"
+        },
+        {
+            "name": "campinas",
+            "$kuid": "25r2RW8Lo",
+            "label": [
+                "Campinas"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "campinas"
+        },
+        {
+            "name": "campo_limpo",
+            "$kuid": "ZJKiv1PND",
+            "label": [
+                "Campo Limpo"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "campo_limpo"
+        },
+        {
+            "name": "franca_sp",
+            "$kuid": "gEmvLkISg",
+            "label": [
+                "Franca"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "franca_sp"
+        },
+        {
+            "name": "guarulhos",
+            "$kuid": "ue81gxqi5",
+            "label": [
+                "Guarulhos"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "guarulhos"
+        },
+        {
+            "name": "osasco",
+            "$kuid": "jRaVrVc0D",
+            "label": [
+                "Osasco"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "osasco"
+        },
+        {
+            "name": "piracicaba",
+            "$kuid": "bNGmEe62A",
+            "label": [
+                "Piracicaba"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "piracicaba"
+        },
+        {
+            "name": "ribeirao_preto",
+            "$kuid": "FC234XE3b",
+            "label": [
+                "Ribeirão Preto"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "ribeirao_preto"
+        },
+        {
+            "name": "santo_amaro",
+            "$kuid": "kEk1yf1ug",
+            "label": [
+                "Santo Amaro"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "santo_amaro"
+        },
+        {
+            "name": "santo_andre",
+            "$kuid": "wiHzb2msO",
+            "label": [
+                "Santo André"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "santo_andre"
+        },
+        {
+            "name": "santos",
+            "$kuid": "MWup3lJ5n",
+            "label": [
+                "Santos"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "santos"
+        },
+        {
+            "name": "sao_paulo_cidade",
+            "$kuid": "BnRY3ZhyY",
+            "label": [
+                "São Paulo"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "sao_paulo_cidade"
+        },
+        {
+            "name": "sorocaba",
+            "$kuid": "gX0j8Ttt1",
+            "label": [
+                "Sorocaba"
+            ],
+            "estado": "sao_paulo_estado",
+            "list_name": "qh4xr14",
+            "$autovalue": "sorocaba"
+        },
+        {
+            "name": "aracaju",
+            "$kuid": "PQAuuxkET",
+            "label": [
+                "Aracaju"
+            ],
+            "estado": "sergipe",
+            "list_name": "qh4xr14",
+            "$autovalue": "aracaju"
+        },
+        {
+            "name": "propria",
+            "$kuid": "5Zfzt5Z5E",
+            "label": [
+                "Propriá"
+            ],
+            "estado": "sergipe",
+            "list_name": "qh4xr14",
+            "$autovalue": "propria"
+        },
+        {
+            "name": "palmas",
+            "$kuid": "W3qHk093l",
+            "label": [
+                "Palmas"
+            ],
+            "estado": "tocantins",
+            "list_name": "qh4xr14",
+            "$autovalue": "palmas"
+        },
+        {
+            "name": "parana_to",
+            "$kuid": "PAIcbj43q",
+            "label": [
+                "Paranã"
+            ],
+            "estado": "tocantins",
+            "list_name": "qh4xr14",
+            "$autovalue": "parana_to"
+        },
+        {
+            "name": "tocantinopolis",
+            "$kuid": "kwSXQYNdh",
+            "label": [
+                "Tocantinópolis"
+            ],
+            "estado": "tocantins",
+            "list_name": "qh4xr14",
+            "$autovalue": "tocantinopolis"
+        },
+        {
+            "name": "_arnsberg",
+            "$kuid": "rXbTS4lk5",
+            "label": [
+                "Arnsberg"
+            ],
+            "estado": "_alemanha",
+            "list_name": "qh4xr14",
+            "$autovalue": "_arnsberg"
+        },
+        {
+            "name": "_frankfurt",
+            "$kuid": "98hXJGI3c",
+            "label": [
+                "Frankfurt"
+            ],
+            "estado": "_alemanha",
+            "list_name": "qh4xr14",
+            "$autovalue": "_frankfurt"
+        },
+        {
+            "name": "_lubango",
+            "$kuid": "W9YlM98Jy",
+            "label": [
+                "Lubango"
+            ],
+            "estado": "_angola",
+            "list_name": "qh4xr14",
+            "$autovalue": "_lubango"
+        },
+        {
+            "name": "_bejaia",
+            "$kuid": "HtrlYY1IV",
+            "label": [
+                "Béjaia"
+            ],
+            "estado": "_argelia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_bejaia"
+        },
+        {
+            "name": "_buenos_aires",
+            "$kuid": "vvJkXkjhN",
+            "label": [
+                "Buenos Aires"
+            ],
+            "estado": "_argentina",
+            "list_name": "qh4xr14",
+            "$autovalue": "_buenos_aires"
+        },
+        {
+            "name": "_cordoba",
+            "$kuid": "uyn6fB0EZ",
+            "label": [
+                "Córdoba"
+            ],
+            "estado": "_argentina",
+            "list_name": "qh4xr14",
+            "$autovalue": "_cordoba"
+        },
+        {
+            "name": "_corrientes",
+            "$kuid": "4TfD38wcO",
+            "label": [
+                "Corrientes"
+            ],
+            "estado": "_argentina",
+            "list_name": "qh4xr14",
+            "$autovalue": "_corrientes"
+        },
+        {
+            "name": "_rosario",
+            "$kuid": "I1pDraYu2",
+            "label": [
+                "Rosário"
+            ],
+            "estado": "_argentina",
+            "list_name": "qh4xr14",
+            "$autovalue": "_rosario"
+        },
+        {
+            "name": "_santa_cruz_de_la_sierra",
+            "$kuid": "O0XvHlwM2",
+            "label": [
+                "Santa Cruz de la Sierra"
+            ],
+            "estado": "_bolivia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_santa_cruz_de_la_sierra"
+        },
+        {
+            "name": "_sucre",
+            "$kuid": "dUntxhtna",
+            "label": [
+                "Sucre"
+            ],
+            "estado": "_bolivia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_sucre"
+        },
+        {
+            "name": "_palmarejo",
+            "$kuid": "9Qpqnudme",
+            "label": [
+                "Palmarejo"
+            ],
+            "estado": "_cabo_verde",
+            "list_name": "qh4xr14",
+            "$autovalue": "_palmarejo"
+        },
+        {
+            "name": "_montreal",
+            "$kuid": "3Et5Ux0Cj",
+            "label": [
+                "Montreal"
+            ],
+            "estado": "_canada",
+            "list_name": "qh4xr14",
+            "$autovalue": "_montreal"
+        },
+        {
+            "name": "_toronto",
+            "$kuid": "ZodGBptZ8",
+            "label": [
+                "Toronto"
+            ],
+            "estado": "_canada",
+            "list_name": "qh4xr14",
+            "$autovalue": "_toronto"
+        },
+        {
+            "name": "_santiago",
+            "$kuid": "oRItcGUXb",
+            "label": [
+                "Santiago"
+            ],
+            "estado": "_chile",
+            "list_name": "qh4xr14",
+            "$autovalue": "_santiago"
+        },
+        {
+            "name": "_barranquilla",
+            "$kuid": "fjfaMcYu8",
+            "label": [
+                "Barranquilla"
+            ],
+            "estado": "_colombia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_barranquilla"
+        },
+        {
+            "name": "_bogota",
+            "$kuid": "MfibVNDrk",
+            "label": [
+                "Bogotá"
+            ],
+            "estado": "_colombia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_bogota"
+        },
+        {
+            "name": "_guayaquil",
+            "$kuid": "O4Um3I9x9",
+            "label": [
+                "Guayaquil"
+            ],
+            "estado": "_equador",
+            "list_name": "qh4xr14",
+            "$autovalue": "_guayaquil"
+        },
+        {
+            "name": "_granada",
+            "$kuid": "fyAeOymjd",
+            "label": [
+                "Granada"
+            ],
+            "estado": "_espanha",
+            "list_name": "qh4xr14",
+            "$autovalue": "_granada"
+        },
+        {
+            "name": "_boston",
+            "$kuid": "qX0nnVHOd",
+            "label": [
+                "Boston"
+            ],
+            "estado": "_estados_unidos",
+            "list_name": "qh4xr14",
+            "$autovalue": "_boston"
+        },
+        {
+            "name": "_new_york",
+            "$kuid": "bFYhqmNv8",
+            "label": [
+                "New York"
+            ],
+            "estado": "_estados_unidos",
+            "list_name": "qh4xr14",
+            "$autovalue": "_new_york"
+        },
+        {
+            "name": "_orlando",
+            "$kuid": "vc2bAtIAu",
+            "label": [
+                "Orlando"
+            ],
+            "estado": "_estados_unidos",
+            "list_name": "qh4xr14",
+            "$autovalue": "_orlando"
+        },
+        {
+            "name": "_manila",
+            "$kuid": "yofM7YbIE",
+            "label": [
+                "Manila"
+            ],
+            "estado": "_filipinas",
+            "list_name": "qh4xr14",
+            "$autovalue": "_manila"
+        },
+        {
+            "name": "_aix_en_provence",
+            "$kuid": "KBiJkPLY0",
+            "label": [
+                "Aix en Provence"
+            ],
+            "estado": "_franca",
+            "list_name": "qh4xr14",
+            "$autovalue": "_aix_en_provence"
+        },
+        {
+            "name": "_avignon",
+            "$kuid": "0He0eROEw",
+            "label": [
+                "Avignon"
+            ],
+            "estado": "_franca",
+            "list_name": "qh4xr14",
+            "$autovalue": "_avignon"
+        },
+        {
+            "name": "_cayenne",
+            "$kuid": "nZPRjoNhV",
+            "label": [
+                "Cayenne"
+            ],
+            "estado": "_franca",
+            "list_name": "qh4xr14",
+            "$autovalue": "_cayenne"
+        },
+        {
+            "name": "_paris",
+            "$kuid": "zQI5Jz3fA",
+            "label": [
+                "Paris"
+            ],
+            "estado": "_franca",
+            "list_name": "qh4xr14",
+            "$autovalue": "_paris"
+        },
+        {
+            "name": "_perpignan",
+            "$kuid": "6yeQXdIP0",
+            "label": [
+                "Perpignan"
+            ],
+            "estado": "_franca",
+            "list_name": "qh4xr14",
+            "$autovalue": "_perpignan"
+        },
+        {
+            "name": "_toulon",
+            "$kuid": "o0AsuIoX7",
+            "label": [
+                "Toulon"
+            ],
+            "estado": "_franca",
+            "list_name": "qh4xr14",
+            "$autovalue": "_toulon"
+        },
+        {
+            "name": "_toulousse",
+            "$kuid": "9axiRl4w6",
+            "label": [
+                "Toulousse"
+            ],
+            "estado": "_franca",
+            "list_name": "qh4xr14",
+            "$autovalue": "_toulousse"
+        },
+        {
+            "name": "_budapest",
+            "$kuid": "68V6XkEZk",
+            "label": [
+                "Budapest"
+            ],
+            "estado": "_hungria",
+            "list_name": "qh4xr14",
+            "$autovalue": "_budapest"
+        },
+        {
+            "name": "_london",
+            "$kuid": "5HhsaYvH0",
+            "label": [
+                "London"
+            ],
+            "estado": "_inglaterra",
+            "list_name": "qh4xr14",
+            "$autovalue": "_london"
+        },
+        {
+            "name": "_dublin",
+            "$kuid": "tdVWtM3Rj",
+            "label": [
+                "Dublin"
+            ],
+            "estado": "_irlanda",
+            "list_name": "qh4xr14",
+            "$autovalue": "_dublin"
+        },
+        {
+            "name": "_acquiterme",
+            "$kuid": "KZL7gA0xZ",
+            "label": [
+                "Acquiterme"
+            ],
+            "estado": "_italia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_acquiterme"
+        },
+        {
+            "name": "_ferrara",
+            "$kuid": "ega6sxeUS",
+            "label": [
+                "Ferrara"
+            ],
+            "estado": "_italia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_ferrara"
+        },
+        {
+            "name": "_roma",
+            "$kuid": "rs17W7CbT",
+            "label": [
+                "Roma"
+            ],
+            "estado": "_italia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_roma"
+        },
+        {
+            "name": "_antsiranana",
+            "$kuid": "jo9EsxTcs",
+            "label": [
+                "Antsiranana"
+            ],
+            "estado": "_madagascar",
+            "list_name": "qh4xr14",
+            "$autovalue": "_antsiranana"
+        },
+        {
+            "name": "_maputo",
+            "$kuid": "qEfEGGry4",
+            "label": [
+                "Maputo"
+            ],
+            "estado": "_mocambique",
+            "list_name": "qh4xr14",
+            "$autovalue": "_maputo"
+        },
+        {
+            "name": "_cidade_do_panama",
+            "$kuid": "tgKpxIA1V",
+            "label": [
+                "Cidade do Panamá"
+            ],
+            "estado": "_panama",
+            "list_name": "qh4xr14",
+            "$autovalue": "_cidade_do_panama"
+        },
+        {
+            "name": "_asuncion",
+            "$kuid": "ToZta0QjX",
+            "label": [
+                "Asunción"
+            ],
+            "estado": "_paraguai",
+            "list_name": "qh4xr14",
+            "$autovalue": "_asuncion"
+        },
+        {
+            "name": "_lima",
+            "$kuid": "lXMPewgCL",
+            "label": [
+                "Lima"
+            ],
+            "estado": "_peru",
+            "list_name": "qh4xr14",
+            "$autovalue": "_lima"
+        },
+        {
+            "name": "_krakow",
+            "$kuid": "fT0zXDHRO",
+            "label": [
+                "Kraków"
+            ],
+            "estado": "_polonia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_krakow"
+        },
+        {
+            "name": "_warszawa",
+            "$kuid": "itqzOfGwd",
+            "label": [
+                "Warszawa"
+            ],
+            "estado": "_polonia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_warszawa"
+        },
+        {
+            "name": "_almada",
+            "$kuid": "ZNILfRPgH",
+            "label": [
+                "Almada"
+            ],
+            "estado": "_portugal",
+            "list_name": "qh4xr14",
+            "$autovalue": "_almada"
+        },
+        {
+            "name": "_braga",
+            "$kuid": "MOx5lj2gT",
+            "label": [
+                "Bragança"
+            ],
+            "estado": "_portugal",
+            "list_name": "qh4xr14",
+            "$autovalue": "_braga"
+        },
+        {
+            "name": "_lisboa",
+            "$kuid": "2MQE56Rv6",
+            "label": [
+                "Lisboa"
+            ],
+            "estado": "_portugal",
+            "list_name": "qh4xr14",
+            "$autovalue": "_lisboa"
+        },
+        {
+            "name": "_lugano",
+            "$kuid": "Oh8ZYYDFp",
+            "label": [
+                "Lugano"
+            ],
+            "estado": "_suica",
+            "list_name": "qh4xr14",
+            "$autovalue": "_lugano"
+        },
+        {
+            "name": "_sfax",
+            "$kuid": "9dt9Ovv2S",
+            "label": [
+                "Sfax"
+            ],
+            "estado": "_tunisia",
+            "list_name": "qh4xr14",
+            "$autovalue": "_sfax"
+        },
+        {
+            "name": "_montevideo",
+            "$kuid": "aNH1RaUuY",
+            "label": [
+                "Montevideo"
+            ],
+            "estado": "_uruguai",
+            "list_name": "qh4xr14",
+            "$autovalue": "_montevideo"
+        },
+        {
+            "name": "sim",
+            "$kuid": "z3FSZABvX",
+            "label": [
+                "Sim"
+            ],
+            "list_name": "ah8aj08",
+            "$autovalue": "sim"
+        },
+        {
+            "name": "n_o",
+            "$kuid": "89NgTa6J7",
+            "label": [
+                "Não"
+            ],
+            "list_name": "ah8aj08",
+            "$autovalue": "n_o"
+        },
+        {
+            "name": "option_1",
+            "$kuid": "5xfpiRu5j",
+            "label": [
+                "Confissões"
+            ],
+            "order": 0,
+            "list_name": "wu2th62",
+            "$autovalue": "option_1"
+        },
+        {
+            "name": "option_2",
+            "$kuid": "HZWe7Taa5",
+            "label": [
+                "Oração e Aconselhamento"
+            ],
+            "order": 1,
+            "list_name": "wu2th62",
+            "$autovalue": "option_2"
+        },
+        {
+            "name": "cursos",
+            "$kuid": "VV9lO7MZt",
+            "label": [
+                "Cursos"
+            ],
+            "order": 2,
+            "list_name": "wu2th62",
+            "$autovalue": "cursos"
+        },
+        {
+            "name": "acolhimento",
+            "$kuid": "rFslAt21e",
+            "label": [
+                "Acolhimento"
+            ],
+            "order": 3,
+            "list_name": "wu2th62",
+            "$autovalue": "acolhimento"
+        },
+        {
+            "name": "arquibancada",
+            "$kuid": "99Zr84lAT",
+            "label": [
+                "Arquibancada"
+            ],
+            "order": 4,
+            "list_name": "wu2th62",
+            "$autovalue": "arquibancada"
+        },
+        {
+            "name": "espa_o_da_miseric_rdia",
+            "$kuid": "rLA6j2BLV",
+            "label": [
+                "Espaço da Misericórdia"
+            ],
+            "order": 5,
+            "list_name": "wu2th62",
+            "$autovalue": "espa_o_da_miseric_rdia"
+        },
+        {
+            "name": "graminha",
+            "$kuid": "Gun5MIsID",
+            "label": [
+                "Graminha"
+            ],
+            "order": 6,
+            "list_name": "wu2th62",
+            "$autovalue": "graminha"
+        },
+        {
+            "name": "halle_street",
+            "$kuid": "l5YonHdfe",
+            "label": [
+                "Halle Street"
+            ],
+            "order": 7,
+            "list_name": "wu2th62",
+            "$autovalue": "halle_street"
+        },
+        {
+            "name": "pra_a_de_alimenta_o",
+            "$kuid": "kwrSt7qWT",
+            "label": [
+                "Praça de Alimentação"
+            ],
+            "order": 8,
+            "list_name": "wu2th62",
+            "$autovalue": "pra_a_de_alimenta_o"
+        },
+        {
+            "name": "stands",
+            "$kuid": "uE4iLOZpb",
+            "label": [
+                "Stands"
+            ],
+            "order": 9,
+            "list_name": "wu2th62",
+            "$autovalue": "stands"
+        },
+        {
+            "name": "outro",
+            "$kuid": "UtuLDmQnF",
+            "label": [
+                "Outro"
+            ],
+            "order": 10,
+            "list_name": "wu2th62",
+            "$autovalue": "outro"
+        }
+    ],
+    "settings": {
+        "style": "pages"
+    },
+    "translations": [
+        null
+    ]
+}
