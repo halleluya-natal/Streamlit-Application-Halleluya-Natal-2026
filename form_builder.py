@@ -13,6 +13,7 @@ from field_config import (
     OTHER_NEIGHBORHOOD,
     LIVES_IN_RN,
     RN_CITY,
+    RN_MUNICIPALITIES,
     STATE,
     MISSION,
     FIRST_TIME,
