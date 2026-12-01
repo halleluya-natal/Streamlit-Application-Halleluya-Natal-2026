@@ -13,6 +13,8 @@ from query_config import (
     QUERY_FIELDS,
     OPERATOR_LABELS,
     DEFAULT_COLUMNS,
+    SELECTION_MODES,
+    KEEP_OPTIONS,
     field_label,
     field_type,
     get_operators,
@@ -649,6 +651,147 @@ def render_conditions(prefix):
 
 
 # ==================================================
+# UNIQUENESS RESTRICTIONS
+# ==================================================
+
+def render_selection_options(prefix):
+
+    st.subheader("Restrições de unicidade")
+
+
+    selection_mode = st.radio(
+
+        "Modo de seleção",
+
+        options=list(SELECTION_MODES.keys()),
+
+        format_func=lambda value:
+            SELECTION_MODES[value],
+
+        key=f"{prefix}_selection_mode",
+
+    )
+
+
+    unique_field = "telefone_normalizado"
+
+    keep = "latest"
+
+    exclude_null = True
+
+
+    if selection_mode == "all":
+
+        st.caption(
+
+            "Todos os registros que atendem "
+            "às condições serão selecionados."
+
+        )
+
+
+    else:
+
+        unique_field = st.selectbox(
+
+            "Campo de referência",
+
+            options=list(QUERY_FIELDS.keys()),
+
+            index=list(
+                QUERY_FIELDS.keys()
+            ).index("telefone_normalizado"),
+
+            format_func=field_label,
+
+            key=f"{prefix}_unique_field",
+
+        )
+
+
+        exclude_null = st.checkbox(
+
+            "Excluir valores vazios",
+
+            value=True,
+
+            key=f"{prefix}_exclude_null",
+
+        )
+
+
+        if selection_mode == "distinct":
+
+            keep = st.radio(
+
+                "Registro a preservar",
+
+                options=list(KEEP_OPTIONS.keys()),
+
+                format_func=lambda value:
+                    KEEP_OPTIONS[value],
+
+                key=f"{prefix}_keep",
+
+            )
+
+
+            st.info(
+
+                "Apenas um cadastro será mantido "
+                "no resultado para cada valor "
+                "distinto do campo selecionado."
+
+            )
+
+
+        elif selection_mode == "unique":
+
+            st.info(
+
+                "Serão selecionados apenas os "
+                "cadastros cujo valor aparece "
+                "uma única vez entre os "
+                "registros filtrados."
+
+            )
+
+
+        elif selection_mode == "frequency":
+
+            st.info(
+
+                "O resultado apresentará os "
+                "valores distintos e a quantidade "
+                "de ocorrências de cada valor."
+
+            )
+
+
+        if not exclude_null:
+
+            st.caption(
+
+                "Os valores vazios serão "
+                "considerados um único grupo."
+
+            )
+
+
+    return {
+
+        "selection_mode": selection_mode,
+
+        "unique_field": unique_field,
+
+        "keep": keep,
+
+        "exclude_null": exclude_null,
+
+    }
+
+
+# ==================================================
 # EXECUTE AND STORE RESULTS
 # ==================================================
 
@@ -683,13 +826,17 @@ def run_query_page(
 
 
 # ==================================================
-# DISPLAY RESULTS
+# DISPLAY QUERY RESULTS
 # ==================================================
 
 def render_query_results(
+
     supabase,
+
     columns,
+
     draft_query,
+
 ):
 
     result = st.session_state["qb_result"]
@@ -716,7 +863,12 @@ def render_query_results(
     st.subheader("Resultados")
 
 
-    if draft_query != active_query:
+    query_changed = (
+        draft_query != active_query
+    )
+
+
+    if query_changed:
 
         st.warning(
 
@@ -729,33 +881,157 @@ def render_query_results(
 
     total = int(result["total"])
 
+
+    filtered_total = int(
+
+        result.get(
+            "filtered_total",
+            total
+        )
+
+    )
+
+
     records = result["records"]
+
+
+    selection_mode = active_query.get(
+        "selection_mode",
+        "all"
+    )
+
+
+    unique_field = active_query.get(
+        "unique_field",
+        "telefone_normalizado"
+    )
+
 
     page = st.session_state["qb_page"]
 
     page_size = active_query["page_size"]
 
 
-    st.metric(
+    # ==========================================
+    # SUMMARY METRICS
+    # ==========================================
 
-        "Cadastros encontrados",
+    if selection_mode == "all":
 
-        f"{total:,}".replace(",", "."),
+        st.metric(
+
+            "Cadastros encontrados",
+
+            f"{total:,}".replace(",", "."),
+
+        )
+
+
+    elif selection_mode == "frequency":
+
+        col1, col2 = st.columns(2)
+
+
+        with col1:
+
+            st.metric(
+
+                "Cadastros filtrados",
+
+                f"{filtered_total:,}".replace(
+                    ",", "."
+                ),
+
+            )
+
+
+        with col2:
+
+            st.metric(
+
+                "Valores distintos",
+
+                f"{total:,}".replace(",", "."),
+
+            )
+
+
+    else:
+
+        excluded = filtered_total - total
+
+
+        col1, col2, col3 = st.columns(3)
+
+
+        with col1:
+
+            st.metric(
+
+                "Cadastros filtrados",
+
+                f"{filtered_total:,}".replace(
+                    ",", "."
+                ),
+
+            )
+
+
+        with col2:
+
+            st.metric(
+
+                "Cadastros selecionados",
+
+                f"{total:,}".replace(",", "."),
+
+            )
+
+
+        with col3:
+
+            st.metric(
+
+                "Fora da seleção",
+
+                f"{excluded:,}".replace(",", "."),
+
+            )
+
+
+    st.caption(
+
+        "Modo: "
+        + SELECTION_MODES[selection_mode]
 
     )
+
+
+    if selection_mode != "all":
+
+        st.caption(
+
+            "Campo de referência: "
+            + field_label(unique_field)
+
+        )
 
 
     if total == 0:
 
         st.info(
 
-            "Nenhum cadastro corresponde "
-            "às condições selecionadas."
+            "Nenhum resultado corresponde "
+            "à seleção."
 
         )
 
         return
 
+
+    # ==========================================
+    # PAGINATION
+    # ==========================================
 
     total_pages = max(
 
@@ -843,68 +1119,173 @@ def render_query_results(
             )
 
 
-    if not columns:
+    # ==========================================
+    # FREQUENCY TABLE
+    # ==========================================
 
-        st.warning(
+    if selection_mode == "frequency":
 
-            "Selecione pelo menos uma "
-            "coluna para exibição."
-
-        )
-
-        return
+        rows = []
 
 
-    rows = []
+        for record in records:
+
+            value = record.get("value")
+
+            frequency = int(
+                record.get("frequency", 0)
+            )
 
 
-    for record in records:
+            if value is None:
 
-        row = {}
+                label = "Não informado"
 
+            elif unique_field in (
+                "localidade_shalom",
+                "bairro_natal_completo",
+            ):
 
-        for field in columns:
+                # Frequency rows do not contain
+                # the parent record context.
 
-            row[field_label(field)] = (
+                label = value
 
-                format_query_value(
+            else:
 
-                    field,
+                label = format_query_value(
 
-                    record.get(field),
+                    unique_field,
 
-                    record=record,
+                    value,
 
                 )
+
+
+            percentage = (
+
+                frequency / filtered_total * 100
+
+                if filtered_total
+
+                else 0
 
             )
 
 
-        rows.append(row)
+            rows.append({
+
+                field_label(unique_field): label,
+
+                "Frequência": frequency,
+
+                "% dos cadastros filtrados":
+                    round(percentage, 2),
+
+            })
 
 
-    dataframe = pd.DataFrame(
+        dataframe = pd.DataFrame(
 
-        rows,
+            rows,
 
-        columns=[
-            field_label(field)
-            for field in columns
-        ],
+            columns=[
 
-    )
+                field_label(unique_field),
 
+                "Frequência",
+
+                "% dos cadastros filtrados",
+
+            ],
+
+        )
+
+
+    # ==========================================
+    # REGISTRATION TABLE
+    # ==========================================
+
+    else:
+
+        display_columns = (
+
+            columns
+
+            if columns
+
+            else [
+
+                "id",
+
+                "nome",
+
+                "telefone_normalizado",
+
+            ]
+
+        )
+
+
+        rows = []
+
+
+        for record in records:
+
+            row = {}
+
+
+            for field in display_columns:
+
+                row[field_label(field)] = (
+
+                    format_query_value(
+
+                        field,
+
+                        record.get(field),
+
+                        record=record,
+
+                    )
+
+                )
+
+
+            rows.append(row)
+
+
+        dataframe = pd.DataFrame(
+
+            rows,
+
+            columns=[
+
+                field_label(field)
+
+                for field in display_columns
+
+            ],
+
+        )
+
+
+    # ==========================================
+    # DISPLAY TABLE
+    # ==========================================
 
     first_record = page * page_size + 1
 
-    last_record = page * page_size + len(records)
+    last_record = (
+        page * page_size + len(records)
+    )
 
 
     if records:
 
         st.caption(
 
-            f"Exibindo registros "
+            f"Exibindo resultados "
             f"{first_record}–{last_record} "
             f"de {total}."
 
@@ -913,8 +1294,10 @@ def render_query_results(
     else:
 
         st.caption(
-            "Nenhum registro nesta página. "
+
+            "Nenhum resultado nesta página. "
             "Execute a consulta novamente."
+
         )
 
 
@@ -987,99 +1370,137 @@ def render_query_builder(supabase):
 
     conditions, logic = render_conditions(prefix)
 
-
     st.divider()
-
+    
+    selection_options = render_selection_options(prefix)
+    
+    st.divider()
+    
     st.subheader("Configuração dos resultados")
 
 
-    columns = st.multiselect(
+    if selection_options["selection_mode"] == "frequency":
 
-        "Colunas para exibição",
+        columns = []
 
-        options=list(QUERY_FIELDS.keys()),
+        st.caption(
+    
+            "O resultado exibirá automaticamente "
+            "o campo de referência e sua frequência."
+    
+        )
 
-        default=DEFAULT_COLUMNS,
+    else:
 
-        format_func=field_label,
-
-        key=f"{prefix}_columns",
-
-    )
-
-
-    col1, col2, col3 = st.columns(3)
-
-
-    with col1:
-
-        sort_field = st.selectbox(
-
-            "Ordenar por",
-
+        columns = st.multiselect(
+    
+            "Colunas para exibição",
+    
             options=list(QUERY_FIELDS.keys()),
+    
+            default=DEFAULT_COLUMNS,
+    
+            format_func=field_label,
+    
+            key=f"{prefix}_columns",
+    
+        )
 
+
+    frequency_mode = (
+        selection_options["selection_mode"]
+        == "frequency"
+    )
+    
+    
+    col1, col2, col3 = st.columns(3)
+    
+    
+    with col1:
+    
+        sort_field = st.selectbox(
+    
+            "Ordenar por",
+    
+            options=list(QUERY_FIELDS.keys()),
+    
             index=list(
                 QUERY_FIELDS.keys()
             ).index("submitted_at"),
-
+    
             format_func=field_label,
-
+    
             key=f"{prefix}_sort_field",
-
+    
+            disabled=frequency_mode,
+    
         )
-
-
+    
+    
     with col2:
-
+    
         sort_direction = st.selectbox(
-
+    
             "Direção",
-
+    
             options=["DESC", "ASC"],
-
+    
             format_func=lambda value:
-
+    
                 "Decrescente"
                 if value == "DESC"
                 else "Crescente",
-
+    
             key=f"{prefix}_sort_direction",
-
+    
+            disabled=frequency_mode,
+    
         )
-
-
+    
+    
     with col3:
-
+    
         page_size = st.selectbox(
-
-            "Registros por página",
-
+    
+            "Resultados por página",
+    
             options=[25, 50, 100, 200],
-
+    
             index=1,
-
+    
             key=f"{prefix}_page_size",
-
+    
         )
-
+    
+    
+    if frequency_mode:
+    
+        st.caption(
+    
+            "Os valores serão ordenados "
+            "pela frequência, da maior "
+            "para a menor."
+    
+        )
 
     query = {
 
         "conditions": conditions,
-
+    
         "logic": logic,
-
+    
         "start": start,
-
+    
         "end": end,
-
+    
         "sort_field": sort_field,
-
+    
         "sort_direction": sort_direction,
-
+    
         "page_size": page_size,
-
+    
+        **selection_options,
+    
     }
 
 
