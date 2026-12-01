@@ -1,3 +1,4 @@
+from query_interface import render_query_builder
 from search_interface import render_search_interface
 from kobo_schema import fetch_kobo_schema
 import json
@@ -76,6 +77,7 @@ page = st.sidebar.radio(
         "Records",
         "Create record",
         "Deleted records",
+        "Query Builder",
         "Form schema"
     ]
 )
@@ -705,6 +707,14 @@ elif page == "Deleted records":
     else:
 
         st.info("No deleted records on this page.")
+
+# ==================================================
+# QUERY BUILDER
+# ==================================================
+
+elif page == "Query Builder":
+
+    render_query_builder(supabase)
 
 
 # PAGE 6 — KOBO FORM SCHEMA
