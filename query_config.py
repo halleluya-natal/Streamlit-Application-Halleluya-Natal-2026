@@ -273,6 +273,36 @@ DEFAULT_COLUMNS = [
 
 ]
 
+# ==================================================
+# SELECTION MODES
+# ==================================================
+
+SELECTION_MODES = {
+
+    "all":
+        "Todos os registros",
+
+    "distinct":
+        "Um registro por valor distinto",
+
+    "unique":
+        "Apenas valores não repetidos",
+
+    "frequency":
+        "Valores distintos e frequências",
+
+}
+
+
+KEEP_OPTIONS = {
+
+    "latest":
+        "Cadastro mais recente",
+
+    "oldest":
+        "Cadastro mais antigo",
+
+}
 
 # ==================================================
 # HELPER FUNCTIONS
