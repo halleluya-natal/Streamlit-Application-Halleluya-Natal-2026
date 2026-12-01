@@ -1,4 +1,4 @@
-
+from kobo_schema import fetch_kobo_schema
 import json
 import pandas as pd
 import streamlit as st
@@ -53,7 +53,8 @@ page = st.sidebar.radio(
         "Synchronization",
         "Records",
         "Create record",
-        "Deleted records"
+        "Deleted records",
+        "Form schema"
     ]
 )
 
@@ -567,3 +568,144 @@ elif page == "Deleted records":
     else:
 
         st.info("No deleted records on this page.")
+
+
+# PAGE 6 — KOBO FORM SCHEMA
+
+elif page == "Form schema":
+
+    st.title("Kobo form schema")
+
+    st.write(
+        "Inspect the questions and choices "
+        "defined in the KoboToolbox form."
+    )
+
+    if st.button(
+        "Retrieve form schema",
+        type="primary"
+    ):
+
+        try:
+
+            with st.spinner(
+                "Retrieving form schema..."
+            ):
+
+                schema = fetch_kobo_schema(
+                    server=st.secrets["KOBO_SERVER"],
+                    token=st.secrets["KOBO_TOKEN"],
+                    asset_uid=st.secrets[
+                        "KOBO_ASSET_UID"
+                    ]
+                )
+
+            st.session_state[
+                "kobo_form_schema"
+            ] = schema
+
+            st.success(
+                "Form schema retrieved!"
+            )
+
+        except Exception as e:
+
+            st.error(
+                f"Schema retrieval failed: {e}"
+            )
+
+
+    if "kobo_form_schema" in st.session_state:
+
+        schema = st.session_state[
+            "kobo_form_schema"
+        ]
+
+        survey = schema["survey"]
+        choices = schema["choices"]
+
+        st.subheader(
+            schema.get("name") or "Kobo form"
+        )
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Survey definition rows",
+            len(survey)
+        )
+
+        col2.metric(
+            "Choice definition rows",
+            len(choices)
+        )
+
+
+        # SURVEY QUESTIONS
+
+        st.subheader("Survey definitions")
+
+        question_rows = []
+
+        for question in survey:
+
+            question_rows.append({
+                "name": question.get("name"),
+                "type": question.get("type"),
+                "label": question.get("label"),
+                "required": question.get(
+                    "required"
+                ),
+                "relevant": question.get(
+                    "relevant"
+                ),
+                "select_from_list_name":
+                    question.get(
+                        "select_from_list_name"
+                    )
+            })
+
+        st.dataframe(
+            pd.DataFrame(question_rows),
+            hide_index=True,
+            use_container_width=True
+        )
+
+
+        # CHOICES
+
+        st.subheader("Available choices")
+
+        if choices:
+
+            st.dataframe(
+                pd.DataFrame(choices),
+                hide_index=True,
+                use_container_width=True
+            )
+
+        else:
+
+            st.info("No choices found.")
+
+
+        # COMPLETE SCHEMA
+
+        with st.expander("Complete form schema"):
+
+            st.json(schema)
+
+
+        # DOWNLOAD SCHEMA
+
+        st.download_button(
+            label="Download form schema (JSON)",
+            data=json.dumps(
+                schema,
+                indent=4,
+                ensure_ascii=False
+            ),
+            file_name="kobo_form_schema.json",
+            mime="application/json"
+        )
+
