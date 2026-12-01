@@ -20,6 +20,27 @@ from crud import (
     count_records
 )
 
+from field_config import (
+    NAME,
+    PHONE,
+    AGE,
+    STATE,
+    NORMALIZED_PHONE,
+    FIELD_LABELS,
+    TABLE_FIELDS,
+    display_value
+)
+
+from data_processing import (
+    prepare_manual_record,
+    prepare_corrections
+)
+
+from form_builder import (
+    render_registration_form,
+    get_edited_values
+)
+
 
 # APPLICATION CONFIGURATION
 
