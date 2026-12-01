@@ -178,3 +178,50 @@ def count_records(
         query = query.eq("source", source)
 
     return query.execute().count or 0
+
+
+# ==================================================
+# ADVANCED RECORD SEARCH
+# ==================================================
+
+def search_records(
+    supabase,
+    search="",
+    source=None,
+    quero_mais=None,
+    lives_in_natal=None,
+    neighborhood=None,
+    rn_city=None,
+    state=None,
+    mission=None,
+    first_time=None,
+    event_space=None,
+    page=0,
+    page_size=50
+):
+
+    params = {
+        "p_search": search.strip(),
+        "p_source": source,
+        "p_quero_mais": quero_mais,
+        "p_lives_in_natal": lives_in_natal,
+        "p_neighborhood": neighborhood,
+        "p_rn_city": rn_city,
+        "p_state": state,
+        "p_mission": mission,
+        "p_first_time": first_time,
+        "p_event_space": event_space,
+        "p_page": page,
+        "p_page_size": page_size
+    }
+
+    response = (
+        supabase
+        .rpc(
+            "search_submissions",
+            params
+        )
+        .execute()
+    )
+
+    return response.data
