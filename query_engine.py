@@ -171,6 +171,7 @@ def validate_conditions(conditions):
 # EXECUTE QUERY
 # ==================================================
 
+
 def execute_query(
 
     supabase,
@@ -190,6 +191,14 @@ def execute_query(
     page=0,
 
     page_size=50,
+
+    selection_mode="all",
+
+    unique_field="telefone_normalizado",
+
+    keep="latest",
+
+    exclude_null=True,
 
 ):
 
@@ -219,6 +228,39 @@ def execute_query(
         )
 
 
+    if selection_mode not in (
+        "all",
+        "distinct",
+        "unique",
+        "frequency",
+    ):
+
+        raise ValueError(
+            "Modo de seleção inválido."
+        )
+
+
+    if unique_field not in QUERY_FIELDS:
+
+        raise ValueError(
+            "Campo de unicidade inválido."
+        )
+
+
+    if keep not in ("latest", "oldest"):
+
+        raise ValueError(
+            "Critério de seleção inválido."
+        )
+
+
+    if not isinstance(exclude_null, bool):
+
+        raise ValueError(
+            "Configuração de valores vazios inválida."
+        )
+
+
     params = {
 
         "p_conditions": conditions,
@@ -237,12 +279,20 @@ def execute_query(
 
         "p_page_size": page_size,
 
+        "p_selection_mode": selection_mode,
+
+        "p_unique_field": unique_field,
+
+        "p_keep": keep,
+
+        "p_exclude_null": exclude_null,
+
     }
 
 
     response = supabase.rpc(
 
-        "query_submissions",
+        "query_submissions_v2",
 
         params,
 
