@@ -709,3 +709,30 @@ elif page == "Form schema":
             mime="application/json"
         )
 
+    st.divider()
+
+    st.subheader("Processing tests")
+
+    if st.button("Run processing tests"):
+
+        try:
+
+            import runpy
+            import io
+
+            from contextlib import redirect_stdout
+
+            output = io.StringIO()
+
+            with redirect_stdout(output):
+
+                runpy.run_path(
+                    "test_processing.py"
+                )
+
+            st.success("All tests passed!")
+            st.code(output.getvalue())
+
+        except Exception as e:
+
+            st.error(f"Test failed: {e}")
