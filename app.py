@@ -367,49 +367,111 @@ elif page == "Records":
 
         # EDIT CORRECTIONS
 
-        st.subheader("Edit corrections")
+        st.divider()
 
-        with st.form(
-            f"edit_record_{record_id}"
-        ):
+        st.subheader("Editar cadastro")
 
-            corrections_text = st.text_area(
-                "Corrections (JSON)",
-                value=json.dumps(
-                    record.get("corrections", {}),
-                    indent=4,
-                    ensure_ascii=False
-                ),
-                height=250
+        raw_data = record["raw_data"]
+
+        treated_data = record["treated_data"]
+
+        existing_corrections = (
+            record.get("corrections") or {}
+        )
+
+        # Check that the record uses the expected
+        # Kobo field structure.
+
+        compatible = (
+            NAME in treated_data
+            and PHONE in treated_data
+        )
+
+        if not compatible:
+
+            st.warning(
+                "Este cadastro utiliza uma estrutura "
+                "diferente da versão atual do formulário."
             )
 
-            submitted = st.form_submit_button(
-                "Save corrections"
+        else:
+
+            version_key = (
+                f"edit_version_{record_id}"
             )
 
-            if submitted:
+            if version_key not in st.session_state:
+
+                st.session_state[version_key] = 0
+
+            version = st.session_state[
+                version_key
+            ]
+
+            edited_data = render_registration_form(
+                initial_data=treated_data,
+                original_data=raw_data,
+                key_prefix=(
+                    f"edit_{record_id}_{version}"
+                )
+            )
+
+            changes = get_edited_values(
+                initial_data=treated_data,
+                submitted_data=edited_data
+            )
+
+            st.divider()
+
+            if changes:
+
+                st.caption(
+                    f"{len(changes)} campo(s) alterado(s)."
+                )
+
+            else:
+
+                st.caption(
+                    "Nenhuma alteração pendente."
+                )
+
+            col_save, col_cancel = st.columns(2)
+
+            with col_save:
+
+                save_clicked = st.button(
+                    "Salvar alterações",
+                    type="primary",
+                    disabled=not changes,
+                    key=f"save_{record_id}",
+                    use_container_width=True
+                )
+
+            with col_cancel:
+
+                cancel_clicked = st.button(
+                    "Descartar alterações",
+                    key=f"cancel_{record_id}",
+                    use_container_width=True
+                )
+
+            if cancel_clicked:
+
+                st.session_state[
+                    version_key
+                ] += 1
+
+                st.rerun()
+
+            if save_clicked:
 
                 try:
 
-                    corrections = json.loads(
-                        corrections_text
+                    corrections = prepare_corrections(
+                        raw_data=raw_data,
+                        existing_corrections=existing_corrections,
+                        edited_values=changes
                     )
-
-                    if not isinstance(
-                        corrections, dict
-                    ):
-                        raise ValueError(
-                            "Use a JSON object."
-                        )
-
-                    if any(
-                        key.startswith("_")
-                        for key in corrections
-                    ):
-                        raise ValueError(
-                            "Kobo metadata cannot "
-                            "be corrected here."
-                        )
 
                     update_record(
                         supabase,
@@ -417,21 +479,77 @@ elif page == "Records":
                         corrections
                     )
 
+                    st.session_state[
+                        version_key
+                    ] += 1
+
                     notify_success(
-                        "Corrections saved!"
+                        "Alterações salvas com sucesso!"
                     )
 
-                except (ValueError, TypeError) as e:
+                except ValueError as e:
 
                     st.error(str(e))
 
                 except Exception:
 
                     st.error(
-                        "Could not save corrections."
+                        "Não foi possível salvar "
+                        "as alterações."
                     )
 
+            # RESTORE ORIGINAL ANSWERS
 
+            with st.expander(
+                "Restaurar valores originais"
+            ):
+
+                st.warning(
+                    "Esta operação remove todas as "
+                    "correções salvas neste cadastro."
+                )
+
+                confirm_reset = st.checkbox(
+                    "Confirmar remoção das correções",
+                    key=(
+                        f"confirm_reset_"
+                        f"{record_id}_{version}"
+                    )
+                )
+
+                if st.button(
+                    "Restaurar valores originais",
+                    disabled=(
+                        not confirm_reset
+                        or not existing_corrections
+                    ),
+                    key=f"reset_{record_id}"
+                ):
+
+                    try:
+
+                        update_record(
+                            supabase,
+                            int(record_id),
+                            {}
+                        )
+
+                        st.session_state[
+                            version_key
+                        ] += 1
+
+                        notify_success(
+                            "Valores originais restaurados."
+                        )
+
+                    except Exception:
+
+                        st.error(
+                            "Não foi possível restaurar "
+                            "os valores originais."
+                        )
+
+        
         # SOFT DELETE
 
         st.divider()
@@ -471,75 +589,89 @@ elif page == "Records":
                     "Record was not changed."
                 )
 
-
 # PAGE 4 — CREATE
 
 elif page == "Create record":
 
-    st.title("Create a manual record")
+    st.title("Novo cadastro")
 
     st.info(
-        "This record will exist independently "
-        "of KoboToolbox."
+        "Este cadastro será armazenado diretamente "
+        "no banco de dados, independentemente do Kobo."
     )
 
-    with st.form("create_record_form"):
+    if "create_form_version" not in st.session_state:
 
-        raw_text = st.text_area(
-            "Record data (JSON)",
-            value='{\n    \n}',
-            height=300
+        st.session_state["create_form_version"] = 0
+
+    version = st.session_state[
+        "create_form_version"
+    ]
+
+    values = render_registration_form(
+        initial_data={},
+        key_prefix=f"create_{version}"
+    )
+
+    st.divider()
+
+    col_save, col_clear = st.columns(2)
+
+    with col_save:
+
+        save_clicked = st.button(
+            "Criar cadastro",
+            type="primary",
+            use_container_width=True
         )
 
-        submitted = st.form_submit_button(
-            "Create record",
-            type="primary"
+    with col_clear:
+
+        clear_clicked = st.button(
+            "Limpar formulário",
+            use_container_width=True
         )
 
-        if submitted:
+    if clear_clicked:
 
-            try:
+        st.session_state[
+            "create_form_version"
+        ] += 1
 
-                data = json.loads(raw_text)
+        st.rerun()
 
-                if not isinstance(data, dict):
-                    raise ValueError(
-                        "Use a JSON object."
-                    )
+    if save_clicked:
 
-                if not data:
-                    raise ValueError(
-                        "Record cannot be empty."
-                    )
+        try:
 
-                if any(
-                    key.startswith("_")
-                    for key in data
-                ):
-                    raise ValueError(
-                        "Do not include Kobo metadata."
-                    )
+            data = prepare_manual_record(
+                values
+            )
 
-                result = create_record(
-                    supabase,
-                    data
-                )
+            result = create_record(
+                supabase,
+                data
+            )
 
-                new_id = result.data[0]["id"]
+            new_id = result.data[0]["id"]
 
-                notify_success(
-                    f"Record {new_id} created!"
-                )
+            st.session_state[
+                "create_form_version"
+            ] += 1
 
-            except (ValueError, TypeError) as e:
+            notify_success(
+                f"Cadastro {new_id} criado com sucesso!"
+            )
 
-                st.error(str(e))
+        except ValueError as e:
 
-            except Exception:
+            st.error(str(e))
 
-                st.error(
-                    "Could not create the record."
-                )
+        except Exception:
+
+            st.error(
+                "Não foi possível criar o cadastro."
+            )
 
 
 # PAGE 5 — DELETED RECORDS
