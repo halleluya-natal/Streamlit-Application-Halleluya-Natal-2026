@@ -1,3 +1,4 @@
+from search_interface import render_search_interface
 from kobo_schema import fetch_kobo_schema
 import json
 import pandas as pd
@@ -289,66 +290,36 @@ elif page == "Synchronization":
 
 elif page == "Records":
 
-    st.title("Active records")
+    st.title("Gerenciamento de cadastros")
 
-    source_filter = st.selectbox(
-        "Record source",
-        ["All", "kobo", "manual"]
+    record_id = render_search_interface(
+        supabase=supabase,
+        display_records=display_records
     )
 
-    source = (
-        None
-        if source_filter == "All"
-        else source_filter
-    )
+    record = None
 
-    page_number = st.number_input(
-        "Page",
-        min_value=1,
-        value=1,
-        step=1
-    )
+    if record_id is not None:
 
-    response = get_records(
-        supabase,
-        source=source,
-        page=int(page_number) - 1,
-        page_size=50
-    )
+        record = get_record(
+            supabase,
+            int(record_id)
+        )
 
-    records = response.data
-
-    st.caption(
-        f"Total matching records: {response.count}"
-    )
-
-    if records:
-
-        display_records(records)
-
-    else:
-
-        st.info("No records on this page.")
-
-
-    st.divider()
-
-    st.subheader("Find and manage a record")
-
-    record_id = st.number_input(
-        "Internal record ID",
-        min_value=1,
-        step=1
-    )
-
-    record = get_record(
-        supabase,
-        int(record_id)
-    )
 
     if record is None:
 
-        st.info("Active record not found.")
+        if record_id is not None:
+
+            st.warning(
+                "Cadastro não encontrado."
+            )
+
+        else:
+
+            st.info(
+                "Selecione um cadastro para editar."
+            )
 
     else:
 
