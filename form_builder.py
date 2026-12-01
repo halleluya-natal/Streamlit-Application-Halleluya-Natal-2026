@@ -51,6 +51,48 @@ def render_field(
 
     widget_key = f"{key_prefix}_{field}"
 
+
+    # RIO GRANDE DO NORTE MUNICIPALITY DROPDOWN
+
+    if field == RN_CITY:
+
+        options = [None] + RN_MUNICIPALITIES.copy()
+
+        # Preserve historical values imported from Kobo.
+
+        if value not in (None, ""):
+
+            if value not in options:
+                options.append(value)
+
+        if value == "":
+            value = None
+
+        index = (
+            options.index(value)
+            if value in options
+            else 0
+        )
+
+        def format_city(city):
+
+            if city is None:
+                return "Selecione o município..."
+
+            if city not in RN_MUNICIPALITIES:
+                return f"{city} (valor original)"
+
+            return city
+
+        return st.selectbox(
+            label,
+            options=options,
+            index=index,
+            format_func=format_city,
+            key=widget_key
+        )
+
+    
     # DROPDOWN FIELDS
 
     if field in CHOICE_LISTS:
