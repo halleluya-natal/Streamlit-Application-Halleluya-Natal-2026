@@ -208,6 +208,41 @@ def display_value(field, value, state=None):
     return choices.get(value, str(value))
 
 
+def get_effective_neighborhood(data):
+
+    if data.get(LIVES_IN_NATAL) != "sim":
+        return ""
+
+    neighborhood = data.get(NEIGHBORHOOD)
+
+    if neighborhood == "outro":
+
+        custom_neighborhood = str(
+            data.get(OTHER_NEIGHBORHOOD) or ""
+        ).strip()
+
+        if custom_neighborhood:
+            return custom_neighborhood
+
+    return display_value(
+        NEIGHBORHOOD,
+        neighborhood
+    )
+
+
+def display_record_value(field, data):
+
+    if field == NEIGHBORHOOD:
+
+        return get_effective_neighborhood(data)
+
+    return display_value(
+        field,
+        data.get(field),
+        state=data.get(STATE)
+    )
+
+
 # ==================================================
 # RIO GRANDE DO NORTE MUNICIPALITIES
 # ==================================================
