@@ -4,21 +4,21 @@
         {
             "name": "start",
             "type": "start",
-            "$kuid": "d3ZCQOXNH",
+            "$kuid": "uvoHpDY06",
             "$xpath": "start",
             "$autoname": "start"
         },
         {
             "name": "end",
             "type": "end",
-            "$kuid": "kYBBbhbRo",
+            "$kuid": "ljhtVKTPh",
             "$xpath": "end",
             "$autoname": "end"
         },
         {
             "name": "deviceid",
             "type": "deviceid",
-            "$kuid": "7VDyV3GfC",
+            "$kuid": "g0w1pD8pB",
             "$xpath": "deviceid",
             "$autoname": "deviceid"
         },
@@ -2890,22 +2890,12 @@
             "$autovalue": "option_2"
         },
         {
-            "name": "cursos",
-            "$kuid": "VV9lO7MZt",
-            "label": [
-                "Cursos"
-            ],
-            "order": 2,
-            "list_name": "wu2th62",
-            "$autovalue": "cursos"
-        },
-        {
             "name": "acamp_s",
             "$kuid": "ru0tjTwau",
             "label": [
                 "Acamp's"
             ],
-            "order": 3,
+            "order": 2,
             "list_name": "wu2th62",
             "$autovalue": "acamp_s"
         },
@@ -2915,9 +2905,19 @@
             "label": [
                 "Acolhimento"
             ],
-            "order": 4,
+            "order": 3,
             "list_name": "wu2th62",
             "$autovalue": "acolhimento"
+        },
+        {
+            "name": "arena_vocare",
+            "$kuid": "e3evWgQ2K",
+            "label": [
+                "Arena Vocare"
+            ],
+            "order": 4,
+            "list_name": "wu2th62",
+            "$autovalue": "arena_vocare"
         },
         {
             "name": "arquibancada",
@@ -2930,14 +2930,34 @@
             "$autovalue": "arquibancada"
         },
         {
+            "name": "espa_o_acessibilidade_e_pcd",
+            "$kuid": "ehjhHcep9",
+            "label": [
+                "Espaço Acessibilidade e PcD"
+            ],
+            "order": 6,
+            "list_name": "wu2th62",
+            "$autovalue": "espa_o_acessibilidade_e_pcd"
+        },
+        {
             "name": "espa_o_da_miseric_rdia",
             "$kuid": "rLA6j2BLV",
             "label": [
                 "Espaço da Misericórdia"
             ],
-            "order": 6,
+            "order": 7,
             "list_name": "wu2th62",
             "$autovalue": "espa_o_da_miseric_rdia"
+        },
+        {
+            "name": "espa_o_quero_mais",
+            "$kuid": "u5gQuMFSk",
+            "label": [
+                "Espaço Quero Mais"
+            ],
+            "order": 8,
+            "list_name": "wu2th62",
+            "$autovalue": "espa_o_quero_mais"
         },
         {
             "name": "graminha",
@@ -2945,7 +2965,7 @@
             "label": [
                 "Graminha"
             ],
-            "order": 7,
+            "order": 9,
             "list_name": "wu2th62",
             "$autovalue": "graminha"
         },
@@ -2955,9 +2975,19 @@
             "label": [
                 "Halle Street"
             ],
-            "order": 8,
+            "order": 10,
             "list_name": "wu2th62",
             "$autovalue": "halle_street"
+        },
+        {
+            "name": "kids",
+            "$kuid": "h7ObezedF",
+            "label": [
+                "Kids"
+            ],
+            "order": 11,
+            "list_name": "wu2th62",
+            "$autovalue": "kids"
         },
         {
             "name": "pra_a_de_alimenta_o",
@@ -2965,19 +2995,169 @@
             "label": [
                 "Praça de Alimentação"
             ],
-            "order": 9,
+            "order": 12,
             "list_name": "wu2th62",
             "$autovalue": "pra_a_de_alimenta_o"
+        },
+        {
+            "name": "stand_benfeitor_da_paz",
+            "$kuid": "saLA6BNr3",
+            "label": [
+                "Stand Benfeitor da Paz"
+            ],
+            "order": 13,
+            "list_name": "wu2th62",
+            "$autovalue": "stand_benfeitor_da_paz"
+        },
+        {
+            "name": "stand_promo_o_humana",
+            "$kuid": "EyCLrco4S",
+            "label": [
+                "Stand Promoção Humana"
+            ],
+            "order": 14,
+            "list_name": "wu2th62",
+            "$autovalue": "stand_promo_o_humana"
+        },
+        {
+            "name": "stand_vocacional",
+            "$kuid": "fiiV9wa6O",
+            "label": [
+                "Stand Vocacional"
+            ],
+            "order": 15,
+            "list_name": "wu2th62",
+            "$autovalue": "stand_vocacional"
         },
         {
             "name": "stands",
             "$kuid": "uE4iLOZpb",
             "label": [
-                "Stands"
+                "Stands Em Geral"
             ],
-            "order": 10,
+            "order": 16,
             "list_name": "wu2th62",
             "$autovalue": "stands"
+        },
+        {
+            "name": "cursos",
+            "$kuid": "VV9lO7MZt",
+            "label": [
+                "Talk Show: São José (Sexta-Feira)"
+            ],
+            "order": 17,
+            "list_name": "wu2th62",
+            "$autovalue": "cursos"
+        },
+        {
+            "name": "talk_show__santa_teresa_de_calcut___sext",
+            "$kuid": "8EQJw0pNC",
+            "label": [
+                "Talk Show: Santa Teresa de Calcutá (Sexta-Feira)"
+            ],
+            "order": 18,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__santa_teresa_de_calcut___sext"
+        },
+        {
+            "name": "talk_show__s_o_padre_pio__sexta_feira",
+            "$kuid": "bhodvlS4B",
+            "label": [
+                "Talk Show: São Padre Pio (Sexta-Feira)"
+            ],
+            "order": 19,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__s_o_padre_pio__sexta_feira"
+        },
+        {
+            "name": "talk_show__santo_agostinho__sexta_feira",
+            "$kuid": "TSi9obgFP",
+            "label": [
+                "Talk Show: Santo Agostinho (Sexta-Feira)"
+            ],
+            "order": 20,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__santo_agostinho__sexta_feira"
+        },
+        {
+            "name": "talk_show__s_o_carlo_acutis__s_bado",
+            "$kuid": "6c1KKcdNE",
+            "label": [
+                "Talk Show: São Carlo Acutis (Sábado)"
+            ],
+            "order": 21,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__s_o_carlo_acutis__s_bado"
+        },
+        {
+            "name": "talk_show__santa_teresinha__s_bado",
+            "$kuid": "uzo6bSBde",
+            "label": [
+                "Talk Show: Santa Teresinha (Sábado)"
+            ],
+            "order": 22,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__santa_teresinha__s_bado"
+        },
+        {
+            "name": "talk_show__s_o_francisco_de_assis_e_sant",
+            "$kuid": "89nE2EKO1",
+            "label": [
+                "Talk Show: São Francisco de Assis e Santa Teresa D'Ávila (Sábado)"
+            ],
+            "order": 23,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__s_o_francisco_de_assis_e_sant"
+        },
+        {
+            "name": "talk_show__s_o_jo_o_paulo_ii__s_bado",
+            "$kuid": "JqQAdd17A",
+            "label": [
+                "Talk Show: São João Paulo II (Sábado)"
+            ],
+            "order": 24,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__s_o_jo_o_paulo_ii__s_bado"
+        },
+        {
+            "name": "talk_show__s_o_miguel_arcanjo__domingo",
+            "$kuid": "vBUxlMlOQ",
+            "label": [
+                "Talk Show: São Miguel Arcanjo (Domingo)"
+            ],
+            "order": 25,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__s_o_miguel_arcanjo__domingo"
+        },
+        {
+            "name": "talk_show__santa_luzia__domingo",
+            "$kuid": "2zXSsEkWM",
+            "label": [
+                "Talk Show: Santa Luzia (Domingo)"
+            ],
+            "order": 26,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__santa_luzia__domingo"
+        },
+        {
+            "name": "talk_show__santa_rita_de_c_ssia__domingo",
+            "$kuid": "7x6RFyeZI",
+            "label": [
+                "Talk Show: Santa Rita de Cássia (Domingo)"
+            ],
+            "order": 27,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__santa_rita_de_c_ssia__domingo"
+        },
+        {
+            "name": "talk_show__santos_m_rtires_de_cunha__e_u",
+            "$kuid": "RHNmXnvqa",
+            "label": [
+                "Talk Show: Santos Mártires de Cunhaú e Uruaçu (Domingo)"
+            ],
+            "order": 28,
+            "list_name": "wu2th62",
+            "$autovalue": "talk_show__santos_m_rtires_de_cunha__e_u"
         },
         {
             "name": "outro",
@@ -2985,7 +3165,7 @@
             "label": [
                 "Outro"
             ],
-            "order": 11,
+            "order": 29,
             "list_name": "wu2th62",
             "$autovalue": "outro"
         }
