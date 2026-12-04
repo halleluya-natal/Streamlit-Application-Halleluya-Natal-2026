@@ -47,7 +47,7 @@ from form_builder import (
 # APPLICATION CONFIGURATION
 
 st.set_page_config(
-    page_title="Halleluya Data Management",
+    page_title="Gestão de Dados Halleluya",
     page_icon="📊",
     layout="wide"
 )
@@ -67,18 +67,18 @@ supabase = get_supabase()
 
 # SIDEBAR
 
-st.sidebar.title("Data Management")
+st.sidebar.title("Gestão de Dados")
 
 page = st.sidebar.radio(
-    "Navigation",
+    "Navegação",
     [
-        "Overview",
-        "Synchronization",
-        "Records",
-        "Create record",
-        "Deleted records",
-        "Query Builder",
-        "Form schema"
+        "Visão geral",
+        "Sincronização",
+        "Cadastros",
+        "Novo cadastro",
+        "Cadastros excluídos",
+        "Construtor de consultas",
+        "Esquema do formulário"
     ]
 )
 
@@ -159,58 +159,58 @@ def display_records(records):
 
 # PAGE 1 — OVERVIEW
 
-if page == "Overview":
+if page == "Visão geral":
 
-    st.title("Database overview")
+    st.title("Visão geral do banco de dados")
 
     col1, col2, col3, col4 = st.columns(4)
-
+    
     col1.metric(
-        "Active records",
+        "Cadastros ativos",
         count_records(supabase)
     )
-
+    
     col2.metric(
-        "Kobo records",
+        "Cadastros do Kobo",
         count_records(
             supabase,
             source="kobo"
         )
     )
-
+    
     col3.metric(
-        "Manual records",
+        "Cadastros manuais",
         count_records(
             supabase,
             source="manual"
         )
     )
-
+    
     col4.metric(
-        "Deleted records",
+        "Cadastros excluídos",
         count_records(
             supabase,
             deleted=True
         )
     )
-
-    st.subheader("Database architecture")
-
+    
+    st.subheader("Arquitetura do banco de dados")
+    
     st.info(
-        "Original records are preserved. "
-        "Manual corrections are stored separately. "
-        "Deleted records are excluded from "
-        "treated data."
+        "Os registros originais são preservados. "
+        "As correções manuais são armazenadas separadamente. "
+        "Os registros excluídos são removidos dos "
+        "dados tratados."
     )
 
 
 # PAGE 2 — SYNCHRONIZATION
 
-elif page == "Synchronization":
+elif page == "Sincronização":
 
-    st.title("Kobo synchronization")
+    st.title("Sincronização com o Kobo")
 
-    if st.button("Test Supabase connection"):
+    if st.button("Testar conexão com o Supabase"):
 
         try:
 
@@ -219,15 +219,15 @@ elif page == "Synchronization":
             ).select("id").limit(1).execute()
 
             st.success(
-                "Supabase connection successful!"
+                "Conexão com o Supabase realizada com sucesso!"
             )
 
         except Exception:
 
-            st.error("Supabase connection failed.")
+            st.error("Falha na conexão com o Supabase.")
 
 
-    if st.button("Test Kobo connection"):
+    if st.button("Testar conexão com o Kobo"):
 
         try:
 
@@ -238,29 +238,29 @@ elif page == "Synchronization":
             )
 
             st.success(
-                "Kobo connection successful!"
+                "Conexão com o Kobo realizada com sucesso!"
             )
 
             st.metric(
-                "Kobo submissions",
+                "Envios no Kobo",
                 data.get("count", 0)
             )
 
         except Exception:
 
-            st.error("Kobo connection failed.")
+            st.error("Falha na conexão com o Kobo.")
 
 
     st.divider()
 
     if st.button(
-        "Synchronize Kobo data",
-        type="primary"
-    ):
+    "Sincronizar dados do Kobo",
+    type="primary"
+):
 
         try:
 
-            with st.spinner("Synchronizing..."):
+            with st.spinner("Sincronizando..."):
 
                 result = synchronize_kobo(
                     supabase=supabase,
@@ -272,25 +272,25 @@ elif page == "Synchronization":
                 )
 
             st.success(
-                "Synchronization completed!"
+                "Sincronização concluída!"
             )
 
             st.metric(
-                "Processed records",
+                "Registros processados",
                 result["processed_records"]
             )
 
         except Exception:
 
             st.error(
-                "Synchronization failed. "
-                "Check the application logs."
+                "Falha na sincronização. "
+                "Verifique os logs da aplicação."
             )
 
 
 # PAGE 3 — READ, UPDATE AND DELETE
 
-elif page == "Records":
+elif page == "Cadastros":
 
     st.title("Gerenciamento de cadastros")
 
@@ -326,15 +326,15 @@ elif page == "Records":
     else:
 
         st.write(
-            f"Source: {record['source']}"
+            f"Origem: {record['source']}"
         )
 
-        with st.expander("Original record"):
+        with st.expander("Registro original"):
 
             st.json(record["raw_data"])
-
-        with st.expander("Current treated record"):
-
+        
+        with st.expander("Registro tratado atual"):
+        
             st.json(record["treated_data"])
 
 
@@ -527,21 +527,21 @@ elif page == "Records":
 
         st.divider()
 
-        st.subheader("Delete record")
+        st.subheader("Excluir cadastro")
 
         st.warning(
-            "The record will be hidden from "
-            "active and treated data. "
-            "It can be restored later."
+            "O cadastro ficará oculto dos "
+            "dados ativos e tratados. "
+            "Ele poderá ser restaurado posteriormente."
         )
 
         confirm = st.checkbox(
-            f"Confirm deletion of record {record_id}",
+            f"Confirmar exclusão do cadastro {record_id}",
             key=f"delete_confirm_{record_id}"
         )
 
         if st.button(
-            "Delete record",
+            "Excluir cadastro",
             disabled=not confirm
         ):
 
@@ -551,20 +551,17 @@ elif page == "Records":
             )
 
             if result.data:
-
                 notify_success(
-                    "Record deleted successfully."
+                    "Cadastro excluído com sucesso."
                 )
-
             else:
-
                 st.warning(
-                    "Record was not changed."
+                    "O cadastro não foi alterado."
                 )
 
 # PAGE 4 — CREATE
 
-elif page == "Create record":
+elif page == "Novo cadastro":
 
     st.title("Novo cadastro")
 
@@ -649,12 +646,12 @@ elif page == "Create record":
 
 # PAGE 5 — DELETED RECORDS
 
-elif page == "Deleted records":
+elif page == "Cadastros excluídos":
 
-    st.title("Deleted records")
+    st.title("Cadastros excluídos")
 
     page_number = st.number_input(
-        "Page",
+        "Página",
         min_value=1,
         value=1,
         step=1
@@ -670,7 +667,7 @@ elif page == "Deleted records":
     records = response.data
 
     st.caption(
-        f"Total deleted records: {response.count}"
+        f"Total de cadastros excluídos: {response.count}"
     )
 
     if records:
@@ -678,12 +675,12 @@ elif page == "Deleted records":
         display_records(records)
 
         selected_id = st.selectbox(
-            "Record to restore",
+            "Cadastro a restaurar",
             [record["id"] for record in records]
         )
 
         if st.button(
-            "Restore record",
+            "Restaurar cadastro",
             type="primary"
         ):
 
@@ -693,50 +690,43 @@ elif page == "Deleted records":
             )
 
             if result.data:
-
                 notify_success(
-                    "Record restored successfully!"
+                    "Cadastro restaurado com sucesso!"
                 )
-
             else:
-
                 st.warning(
-                    "Record was not changed."
+                    "O cadastro não foi alterado."
                 )
-
     else:
-
-        st.info("No deleted records on this page.")
+        st.info("Nenhum cadastro excluído nesta página.")
 
 # ==================================================
 # QUERY BUILDER
 # ==================================================
 
-elif page == "Query Builder":
+elif page == "Construtor de consultas":
 
     render_query_builder(supabase)
 
 
 # PAGE 6 — KOBO FORM SCHEMA
 
-elif page == "Form schema":
+elif page == "Esquema do formulário":
 
-    st.title("Kobo form schema")
+    st.title("Esquema do formulário Kobo")
 
     st.write(
-        "Inspect the questions and choices "
-        "defined in the KoboToolbox form."
+        "Inspecione as perguntas e opções de resposta "
+        "definidas no formulário do KoboToolbox."
     )
-
+    
     if st.button(
-        "Retrieve form schema",
+        "Obter esquema do formulário",
         type="primary"
     ):
-
         try:
-
             with st.spinner(
-                "Retrieving form schema..."
+                "Obtendo esquema do formulário..."
             ):
 
                 schema = fetch_kobo_schema(
@@ -752,13 +742,13 @@ elif page == "Form schema":
             ] = schema
 
             st.success(
-                "Form schema retrieved!"
+                "Esquema do formulário obtido!"
             )
 
         except Exception as e:
 
             st.error(
-                f"Schema retrieval failed: {e}"
+                f"Falha ao obter o esquema: {e}"
             )
 
 
@@ -772,25 +762,25 @@ elif page == "Form schema":
         choices = schema["choices"]
 
         st.subheader(
-            schema.get("name") or "Kobo form"
+            schema.get("name") or "Formulário Kobo"
         )
 
         col1, col2 = st.columns(2)
 
         col1.metric(
-            "Survey definition rows",
+            "Linhas de definição da pesquisa",
             len(survey)
         )
 
         col2.metric(
-            "Choice definition rows",
+            "Linhas de definição de opções",
             len(choices)
         )
 
 
         # SURVEY QUESTIONS
 
-        st.subheader("Survey definitions")
+        st.subheader("Definições da pesquisa")
 
         question_rows = []
 
@@ -821,7 +811,7 @@ elif page == "Form schema":
 
         # CHOICES
 
-        st.subheader("Available choices")
+        st.subheader("Opções disponíveis")
 
         if choices:
 
@@ -833,12 +823,12 @@ elif page == "Form schema":
 
         else:
 
-            st.info("No choices found.")
+            st.info("Nenhuma opção encontrada.")
 
 
         # COMPLETE SCHEMA
 
-        with st.expander("Complete form schema"):
+        with st.expander("Esquema completo do formulário"):
 
             st.json(schema)
 
@@ -846,7 +836,7 @@ elif page == "Form schema":
         # DOWNLOAD SCHEMA
 
         st.download_button(
-            label="Download form schema (JSON)",
+            label="Baixar esquema do formulário (JSON)",
             data=json.dumps(
                 schema,
                 indent=4,
@@ -858,9 +848,9 @@ elif page == "Form schema":
 
     st.divider()
 
-    st.subheader("Processing tests")
+    st.subheader("Testes de processamento")
 
-    if st.button("Run processing tests"):
+    if st.button("Executar testes de processamento"):
 
         try:
 
@@ -877,9 +867,9 @@ elif page == "Form schema":
                     "test_processing.py"
                 )
 
-            st.success("All tests passed!")
+            st.success("Todos os testes passaram!")
             st.code(output.getvalue())
 
         except Exception as e:
 
-            st.error(f"Test failed: {e}")
+            st.error(f"Falha no teste: {e}")
