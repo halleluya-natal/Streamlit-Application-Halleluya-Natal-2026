@@ -22,6 +22,7 @@ from crud import (
     count_records
 )
 
+
 from field_config import (
     NAME,
     PHONE,
@@ -30,8 +31,10 @@ from field_config import (
     NORMALIZED_PHONE,
     FIELD_LABELS,
     TABLE_FIELDS,
-    display_value
+    display_value,
+    display_record_value
 )
+
 
 from data_processing import (
     prepare_manual_record,
@@ -123,20 +126,19 @@ def display_records(records):
             )
         }
 
+        
         for field in TABLE_FIELDS:
-
-            value = data.get(field)
-
+        
             label = FIELD_LABELS.get(
                 field,
                 field
             )
-
-            row[label] = display_value(
+        
+            row[label] = display_record_value(
                 field,
-                value,
-                state=data.get(STATE)
+                data
             )
+
 
         row["Data do cadastro"] = record.get(
             "submitted_at"
